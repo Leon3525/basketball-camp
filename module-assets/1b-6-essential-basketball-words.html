@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6 Essential Basketball Words</title>
+  <script src="../tailwind-cdn/js/tailwind.cdn.min.js"></script>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <!-- Screen-Reader Live Region -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="app-shell space-y-5">
+    <!-- Unified Top Header: Navigation, Status, Title & Directions -->
+    <header class="card-panel space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="top-nav-group flex flex-wrap items-center gap-2.5">
+          <span class="label-kicker">Module 1 • Asset 1B</span>
+          <span id="mastered-counter" class="text-xs sm:text-sm font-bold px-2.5 py-1 border-[1.5px] border-[#111111] rounded-[4px] bg-[#f5f5f7]">
+            Cards Mastered: 0 / 6
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2" aria-label="Experience Points Progress">
+            <span id="xp-label" class="text-xs sm:text-sm font-bold tracking-tight">0 / 90 XP</span>
+            <div class="xp-track" role="progressbar" aria-label="XP Earned" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0" id="xp-progressbar">
+              <div id="xp-fill" class="xp-fill"></div>
+            </div>
+          </div>
+
+          <button id="sound-toggle" type="button" class="btn-sound" aria-pressed="true">
+            Sound: On
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1 pt-2.5 border-t border-[#d4d4d8]">
+        <h1 id="deck-title">6 Essential Basketball Words</h1>
+        <p class="header-directions">
+          Click any card (or press <kbd class="px-1.5 py-0.5 text-xs font-bold bg-[#f5f5f7] border border-[#111111] rounded-[4px]">Enter</kbd>) to flip it over, learn the rule, and earn <strong>+15 XP</strong> per card.
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Deck Container -->
+    <section class="card-panel space-y-5" aria-labelledby="deck-title">
+      <!-- Responsive 3-Column Grid (1 col mobile, 2 col tablet, 3 col desktop) -->
+      <div id="flashcard-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+
+      <!-- Completion Banner (Revealed once all 6 cards are flipped) -->
+      <div id="deck-complete-banner" class="hidden p-4 sm:p-5 rounded-[4px] bg-[#f5f5f7] border-[1.5px] border-[#111111] flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <h2 class="card-title">Deck Complete — 90 / 90 XP Earned!</h2>
+          <p class="text-[#4b5563]">You flipped all 6 basketball terms. Feel free to review any card again before the quiz.</p>
+        </div>
+        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 bg-[#111111] text-white rounded-[4px]">
+          All 6 Mastered ✓
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <script src="../script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ACTIVITY_ID = "1b";
+      const MAX_XP = 90;
+
+      // Initialize Shared Course Engine
+      window.BasketballCamp.init({
+        activityId: ACTIVITY_ID,
+        maxXP: MAX_XP
+      });
+
+      // --- Flashcard Data (6 Essential Terms — Streamlined Backs) ---
+      const cardsData = [
+        {
+          id: "offense",
+          term: "Offense",
+          category: "Team Role",
+          tagClass: "tag-blue",
+          iconSvg: `
+            <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+              <rect x="4" y="4" width="60" height="60" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5" />
+              <circle cx="24" cy="34" r="12" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5" />
+              <circle cx="38" cy="24" r="6" fill="#f97316" stroke="#111111" stroke-width="1.8" />
+              <line x1="40" y1="42" x2="54" y2="42" stroke="#2563eb" stroke-width="3" stroke-linecap="square" />
+              <polygon points="58,42 51,37 51,47" fill="#2563eb" />
+            </svg>
+          `,
+          definition: "The team that currently has the basketball and is trying to score points."
+        },
+        {
+          id: "defense",
+          term: "Defense",
+          category: "Team Role",
+          tagClass: "tag-red",
+          iconSvg: `
+            <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+              <rect x="4" y="4" width="60" height="60" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5" />
+              <circle cx="16" cy="34" r="7" fill="#ffffff" stroke="#111111" stroke-width="2.5" />
+              <circle cx="34" cy="34" r="10" fill="#2563eb" />
+              <line x1="47" y1="26" x2="59" y2="38" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" />
+              <line x1="59" y1="26" x2="47" y2="38" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" />
+            </svg>
+          `,
+          definition: "The team without the ball working to stop the other team from scoring."
+        },
+        {
+          id: "traveling",
+          term: "Traveling",
+          category: "Violation",
+          tagClass: "tag-red",
+          iconSvg: `
+            <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+              <rect x="4" y="4" width="60" height="60" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5" />
+              <rect x="13" y="34" width="10" height="16" rx="3" fill="#111111" />
+              <rect x="29" y="24" width="10" height="16" rx="3" fill="#111111" />
+              <rect x="45" y="14" width="10" height="16" rx="3" fill="#dc2626" />
+              <line x1="12" y1="54" x2="56" y2="14" stroke="#dc2626" stroke-width="2.5" />
+            </svg>
+          `,
+          definition: "Taking more than two steps while holding the ball without dribbling it."
+        },
+        {
+          id: "double-dribble",
+          term: "Double Dribble",
+          category: "Violation",
+          tagClass: "tag-red",
+          iconSvg: `
+            <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+              <rect x="4" y="4" width="60" height="60" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5" />
+              <rect x="14" y="16" width="16" height="6" rx="2" fill="#dc2626" />
+              <rect x="38" y="16" width="16" height="6" rx="2" fill="#dc2626" />
+              <circle cx="34" cy="40" r="12" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <line x1="22" y1="40" x2="46" y2="40" stroke="#111111" stroke-width="1.5" />
+            </svg>
+          `,
+          definition: "Dribbling with two hands at once, or stopping your dribble and starting again."
+        },
+        {
+          id: "foul",
+          term: "Foul",
+          category: "Contact Rule",
+          tagClass: "tag-red",
+          iconSvg: `
+            <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+              <rect x="4" y="4" width="60" height="60" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5" />
+              <circle cx="26" cy="36" r="11" fill="#2563eb" />
+              <line x1="36" y1="26" x2="52" y2="42" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+              <line x1="52" y1="26" x2="36" y2="42" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+              <line x1="34" y1="12" x2="34" y2="20" stroke="#111111" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          `,
+          definition: "Illegal body contact during play—like pushing, holding, tripping, or slapping an arm."
+        },
+        {
+          id: "out-of-bounds",
+          term: "Out of Bounds",
+          category: "Boundary Rule",
+          tagClass: "tag-neutral",
+          iconSvg: `
+            <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+              <rect x="4" y="4" width="60" height="60" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5" />
+              <rect x="10" y="10" width="32" height="48" fill="#fef3c7" stroke="#111111" stroke-width="2.5" />
+              <circle cx="52" cy="34" r="7" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <line x1="42" y1="34" x2="45" y2="34" stroke="#dc2626" stroke-width="2.5" />
+            </svg>
+          `,
+          definition: "When the ball—or the player holding it—touches on or outside the court's boundary lines."
+        }
+      ];
+
+      // --- DOM References ---
+      const grid = document.getElementById("flashcard-grid");
+      const masteredCounter = document.getElementById("mastered-counter");
+      const completeBanner = document.getElementById("deck-complete-banner");
+
+      // --- State ---
+      const masteredSet = new Set();
+      const totalCards = cardsData.length;
+      const xpPerCard = 15;
+
+      function updateProgress(cardId) {
+        const isFirstFlip = !masteredSet.has(cardId);
+        if (isFirstFlip) {
+          masteredSet.add(cardId);
+          const count = masteredSet.size;
+          const xp = count * xpPerCard;
+
+          masteredCounter.textContent = `Cards Mastered: ${count} / ${totalCards}`;
+          window.BasketballCamp.setActivityXP(ACTIVITY_ID, xp, MAX_XP);
+
+          const statusEl = document.getElementById(`status-${cardId}`);
+          if (statusEl) {
+            statusEl.textContent = "Mastered ✓";
+            statusEl.className = "text-xs font-bold text-[#111111]";
+          }
+
+          if (count === totalCards) {
+            completeBanner.classList.remove("hidden");
+            window.BasketballCamp.playFanfare();
+          } else {
+            window.BasketballCamp.playChime();
+          }
+        } else {
+          window.BasketballCamp.playClick();
+        }
+      }
+
+      // --- Render 6 Flashcards ---
+      cardsData.forEach((card) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "flip-card";
+        btn.setAttribute("aria-pressed", "false");
+        btn.setAttribute("aria-label", `${card.term}, ${card.category}. Click or press Enter to flip.`);
+
+        btn.innerHTML = `
+          <div class="flip-card-inner">
+            <!-- Front Face -->
+            <div class="flip-card-front">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${card.tagClass}">
+                  ${card.category}
+                </span>
+                <span id="status-${card.id}" class="text-xs font-semibold text-[#4b5563]">
+                  +15 XP
+                </span>
+              </div>
+
+              <div class="flex flex-col items-center text-center my-2 space-y-2.5">
+                ${card.iconSvg}
+                <h2 class="card-title text-[#111111]">${card.term}</h2>
+              </div>
+
+              <p class="text-xs font-semibold text-center text-[#4b5563] pt-2 border-t border-[#d4d4d8]">
+                Click or press Enter to flip
+              </p>
+            </div>
+
+            <!-- Back Face (Clean Definition Only) -->
+            <div class="flip-card-back">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2 border-b border-[#3f3f46] pb-2">
+                  <h2 class="card-title text-white">${card.term}</h2>
+                  <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-[4px] bg-white text-[#111111]">
+                    +15 XP
+                  </span>
+                </div>
+                <p class="text-white leading-relaxed">
+                  ${card.definition}
+                </p>
+              </div>
+
+              <p class="text-xs font-semibold text-center text-[#a1a1aa] pt-2 border-t border-[#3f3f46]">
+                Click or press Enter to flip back
+              </p>
+            </div>
+          </div>
+        `;
+
+        btn.addEventListener("click", () => {
+          const willFlip = !btn.classList.contains("is-flipped");
+          btn.classList.toggle("is-flipped", willFlip);
+          btn.setAttribute("aria-pressed", String(willFlip));
+
+          updateProgress(card.id);
+
+          if (willFlip) {
+            window.BasketballCamp.announce(`${card.term}. ${card.definition}`);
+          } else {
+            window.BasketballCamp.announce(`Flipped ${card.term} card back to front.`);
+          }
+        });
+
+        grid.appendChild(btn);
+      });
+    });
+  </script>
+</body>
+</html>

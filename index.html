@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College View • Basketball Fundamentals</title>
+  <script src="tailwind-cdn/js/tailwind.cdn.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="app-shell space-y-5">
+    <!-- Top Status Header -->
+    <header class="card-panel flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="label-kicker">College View • Training Camp</span>
+        <span class="text-xs font-bold px-2.5 py-1 border-[1.5px] border-[#111111] rounded-[4px] bg-[#f5f5f7]">
+          4 Modules • 9 Activities
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="sound-toggle" type="button" class="btn-sound" aria-pressed="true">
+          Sound: On
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Intro & College View Mission -->
+    <section class="card-panel space-y-5" aria-labelledby="course-hero-title">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="space-y-2 max-w-2xl">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-[#eff6ff] border border-[#2563eb] text-[#1d4ed8] rounded-[4px]">
+            College View Squad Prep
+          </span>
+          <h1 id="course-hero-title">Basketball Fundamentals</h1>
+          <p class="text-[#111111]">
+            Help <strong>College View</strong> learn basketball basics, read the court under pressure, and earn XP on your way to becoming <strong>Game-Day Ready</strong>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <a id="primary-cta-btn" href="module-assets/1a-offense-vs-defense.html" class="btn-primary">
+            Start Module 1 →
+          </a>
+        </div>
+      </div>
+
+      <!-- How XP & Goals Work + Live Goal Tracker -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1">
+        <!-- Left: How XP Is Compiled -->
+        <div class="lg:col-span-7 surface-muted space-y-2.5">
+          <span class="label-kicker block">How XP &amp; Ranks Work</span>
+          <h2>Compile XP Across Every Activity</h2>
+          <ul class="space-y-2 text-[#111111] list-disc pl-5">
+            <li>
+              <strong>Earn as You Play:</strong> Every solved play, court zone, flashcard, and check question awards <strong>10 to 25 XP</strong>.
+            </li>
+            <li>
+              <strong>Best Score Saved Automatically:</strong> Your highest XP in each activity stays saved on this device—replay any drill anytime to boost your total.
+            </li>
+            <li>
+              <strong>Climb the Roster Ranks:</strong> Level up from <strong>Rookie</strong> → <strong>Starter</strong> → <strong>Playmaker</strong> → <strong>All-Star</strong>, then print your official certificate in Module 4.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right: Interactive XP Goal Picker & Progress -->
+        <div class="lg:col-span-5 surface-muted space-y-4 flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="label-kicker">Your College View XP Goal</span>
+              <span id="goal-status-tag" class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 bg-white border border-[#111111] rounded-[4px]">
+                Active Goal
+              </span>
+            </div>
+            <h2 id="goal-heading">Playmaker Target: 500 XP</h2>
+            <p id="goal-subtext" class="text-sm text-[#4b5563]">
+              Choose a target milestone below and track your live progress across all 4 modules.
+            </p>
+          </div>
+
+          <!-- Goal Selector Buttons -->
+          <div class="grid grid-cols-3 gap-2" role="group" aria-label="Select XP Goal">
+            <button type="button" data-goal="250" class="btn-secondary py-2 px-2 text-xs leading-tight goal-choice-btn">
+              Starter<br />250 XP
+            </button>
+            <button type="button" data-goal="500" class="btn-secondary py-2 px-2 text-xs leading-tight goal-choice-btn">
+              Playmaker<br />500 XP
+            </button>
+            <button type="button" data-goal="all" class="btn-secondary py-2 px-2 text-xs leading-tight goal-choice-btn">
+              All-Star<br />100% XP
+            </button>
+          </div>
+
+          <!-- Live XP Progress Toward Selected Goal -->
+          <div class="bg-white border-[1.5px] border-[#111111] rounded-[4px] p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-sm font-bold">
+              <span id="goal-progress-text">0 / 500 XP</span>
+              <span id="goal-percent-text">0%</span>
+            </div>
+            <div class="w-full h-3 bg-[#e4e4e7] rounded-[4px] overflow-hidden border border-[#d4d4d8]">
+              <div id="goal-progress-fill" class="h-full bg-[#2563eb] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Course Outline (Collapsible Module 1–4 Line Items) -->
+    <section class="card-panel space-y-4" aria-labelledby="outline-heading">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div class="space-y-1">
+          <span class="label-kicker block">Course Outline</span>
+          <h2 id="outline-heading">4 Modules to Game-Day Mastery</h2>
+        </div>
+        <span id="overall-course-summary" class="text-sm font-bold text-[#4b5563]">
+          0 of 9 Activities Completed
+        </span>
+      </div>
+
+      <div id="modules-list" class="space-y-2.5"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const MODULE_GROUPS = [
+        {
+          number: "Module 1",
+          name: "Rules & Roles of the Game",
+          summary: "Tell offense from defense, learn 6 essential basketball words, and make the referee call.",
+          ids: ["1a", "1b", "1c"]
+        },
+        {
+          number: "Module 2",
+          name: "Court Lines & Scoring Zones",
+          summary: "Explore every boundary and scoring area on the court, then test your zone recognition.",
+          ids: ["2a", "2b"]
+        },
+        {
+          number: "Module 3",
+          name: "Dribbling, Passing & Scoring",
+          summary: "Read defenders in the Playbook Simulator and chain 3 legal moves in a Scoring Drive.",
+          ids: ["3a", "3b"]
+        },
+        {
+          number: "Module 4",
+          name: "Team Spacing, Defense & Huddle",
+          summary: "Compare Magnet Ball vs. Pro Spacing, guard the Ball–You–Hoop line, and earn your Certificate.",
+          ids: ["4a", "4b"]
+        }
+      ];
+
+      // Tracks which module dropdowns are currently expanded
+      const expandedModules = new Set();
+
+      function renderOutlineAndGoal() {
+        const summary = window.BasketballCamp.getCourseSummary();
+        const manifestMap = {};
+        window.BasketballCamp.MANIFEST.forEach((item) => {
+          manifestMap[item.id] = item;
+        });
+
+        // Determine Goal Target
+        const rawGoal = window.BasketballCamp.getGoal();
+        const targetXP = rawGoal === "all" ? summary.totalPossible : Number(rawGoal) || 500;
+        const pct = targetXP > 0 ? Math.min(100, Math.round((summary.totalEarned / targetXP) * 100)) : 0;
+        const goalMet = summary.totalEarned >= targetXP;
+
+        const goalLabelMap = {
+          "250": "Starter Target: 250 XP",
+          "500": "Playmaker Target: 500 XP",
+          "all": `All-Star Target: ${summary.totalPossible} XP`
+        };
+
+        document.getElementById("goal-heading").textContent =
+          goalLabelMap[String(rawGoal)] || `Target: ${targetXP} XP`;
+        document.getElementById("goal-progress-text").textContent =
+          `${summary.totalEarned} / ${targetXP} XP`;
+        document.getElementById("goal-percent-text").textContent = `${pct}%`;
+        document.getElementById("goal-progress-fill").style.width = `${pct}%`;
+        document.getElementById("goal-progress-fill").style.backgroundColor = goalMet ? "#15803d" : "#2563eb";
+
+        const statusTag = document.getElementById("goal-status-tag");
+        if (goalMet) {
+          statusTag.textContent = "Goal Reached ✓";
+          statusTag.className =
+            "text-xs font-bold uppercase tracking-wider px-2 py-0.5 bg-[#f0fdf4] border border-[#15803d] text-[#14532d] rounded-[4px]";
+        } else {
+          statusTag.textContent = "In Progress";
+          statusTag.className =
+            "text-xs font-bold uppercase tracking-wider px-2 py-0.5 bg-white border border-[#111111] text-[#111111] rounded-[4px]";
+        }
+
+        document.querySelectorAll(".goal-choice-btn").forEach((btn) => {
+          const isSelected = btn.dataset.goal === String(rawGoal);
+          btn.style.backgroundColor = isSelected ? "#111111" : "#ffffff";
+          btn.style.color = isSelected ? "#ffffff" : "#111111";
+          btn.setAttribute("aria-pressed", String(isSelected));
+        });
+
+        // Render Collapsible Module Line Items & Find First Incomplete Activity for CTA
+        let completedActivities = 0;
+        let nextIncompleteFile = "module-assets/1a-offense-vs-defense.html";
+        let foundNext = false;
+
+        const modulesList = document.getElementById("modules-list");
+        modulesList.innerHTML = MODULE_GROUPS.map((mod, idx) => {
+          let modEarned = 0;
+          let modMax = 0;
+          let modDoneCount = 0;
+
+          const itemsHtml = mod.ids
+            .map((id) => {
+              const item = manifestMap[id];
+              const savedEntry = summary.saved[id];
+              const max = savedEntry && typeof savedEntry.max === "number" ? savedEntry.max : item.defaultMaxXP;
+              const earned = savedEntry && typeof savedEntry.earned === "number" ? savedEntry.earned : 0;
+              const isDone = earned >= max && max > 0;
+
+              modEarned += earned;
+              modMax += max;
+
+              if (isDone) {
+                completedActivities++;
+                modDoneCount++;
+              } else if (!foundNext) {
+                nextIncompleteFile = `module-assets/${item.file}`;
+                foundNext = true;
+              }
+
+              const statusBadge = isDone
+                ? `<span class="text-xs font-bold uppercase px-2 py-0.5 bg-[#f0fdf4] border border-[#15803d] text-[#14532d] rounded-[4px] shrink-0">✓ ${earned}/${max} XP</span>`
+                : earned > 0
+                ? `<span class="text-xs font-bold uppercase px-2 py-0.5 bg-[#eff6ff] border border-[#2563eb] text-[#1d4ed8] rounded-[4px] shrink-0">${earned}/${max} XP</span>`
+                : `<span class="text-xs font-bold uppercase px-2 py-0.5 bg-white border border-[#d4d4d8] text-[#4b5563] rounded-[4px] shrink-0">0/${max} XP</span>`;
+
+              return `
+                <li>
+                  <a
+                    href="module-assets/${item.file}"
+                    class="flex items-center justify-between gap-2.5 p-3 bg-[#f5f5f7] hover:bg-white border border-[#d4d4d8] hover:border-[#111111] rounded-[4px] no-underline text-[#111111] transition-colors"
+                  >
+                    <span class="font-bold text-sm">${item.id.toUpperCase()} • ${item.title}</span>
+                    ${statusBadge}
+                  </a>
+                </li>
+              `;
+            })
+            .join("");
+
+          const isModuleComplete = modDoneCount === mod.ids.length && mod.ids.length > 0;
+          const isOpen = expandedModules.has(idx);
+
+          const moduleBadge = isModuleComplete
+            ? `<span class="text-xs font-bold uppercase px-2.5 py-1 bg-[#f0fdf4] border border-[#15803d] text-[#14532d] rounded-[4px]">✓ ${modDoneCount}/${mod.ids.length} • ${modEarned}/${modMax} XP</span>`
+            : modEarned > 0
+            ? `<span class="text-xs font-bold uppercase px-2.5 py-1 bg-[#eff6ff] border border-[#2563eb] text-[#1d4ed8] rounded-[4px]">${modDoneCount}/${mod.ids.length} • ${modEarned}/${modMax} XP</span>`
+            : `<span class="text-xs font-bold uppercase px-2.5 py-1 bg-white border border-[#d4d4d8] text-[#4b5563] rounded-[4px]">${mod.ids.length} Activities • 0/${modMax} XP</span>`;
+
+          return `
+            <div class="border-[1.5px] border-[#111111] rounded-[4px] bg-[#f5f5f7] overflow-hidden">
+              <button
+                type="button"
+                data-mod-index="${idx}"
+                aria-expanded="${isOpen}"
+                aria-controls="module-panel-${idx}"
+                class="module-toggle-btn w-full flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-left bg-[#f5f5f7] hover:bg-[#ececef] transition-colors cursor-pointer"
+              >
+                <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                  <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-[#111111] text-white rounded-[4px] shrink-0">
+                    ${mod.number}
+                  </span>
+                  <span class="font-bold text-base sm:text-[1.0625rem] text-[#111111]">
+                    ${mod.name}
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-3 ml-auto shrink-0">
+                  ${moduleBadge}
+                  <svg
+                    class="mod-chevron w-4 h-4 text-[#111111] transition-transform duration-200 ${isOpen ? "rotate-180" : ""}"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </button>
+
+              <div
+                id="module-panel-${idx}"
+                class="${isOpen ? "" : "hidden"} border-t border-[#d4d4d8] bg-white p-4 space-y-3"
+              >
+                <p class="text-sm text-[#4b5563]">${mod.summary}</p>
+                <ul class="space-y-2 list-none p-0 m-0">
+                  ${itemsHtml}
+                </ul>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // Bind Accordion Toggle Handlers
+        modulesList.querySelectorAll(".module-toggle-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.modIndex);
+            const panel = document.getElementById(`module-panel-${idx}`);
+            const chevron = btn.querySelector(".mod-chevron");
+            const willOpen = !expandedModules.has(idx);
+
+            window.BasketballCamp.playClick();
+
+            if (willOpen) {
+              expandedModules.add(idx);
+              btn.setAttribute("aria-expanded", "true");
+              panel.classList.remove("hidden");
+              if (chevron) chevron.classList.add("rotate-180");
+              window.BasketballCamp.announce(`${MODULE_GROUPS[idx].number}: ${MODULE_GROUPS[idx].name} expanded.`);
+            } else {
+              expandedModules.delete(idx);
+              btn.setAttribute("aria-expanded", "false");
+              panel.classList.add("hidden");
+              if (chevron) chevron.classList.remove("rotate-180");
+              window.BasketballCamp.announce(`${MODULE_GROUPS[idx].number}: ${MODULE_GROUPS[idx].name} collapsed.`);
+            }
+          });
+        });
+
+        document.getElementById("overall-course-summary").textContent =
+          `${completedActivities} of ${window.BasketballCamp.MANIFEST.length} Activities Completed`;
+
+        const ctaBtn = document.getElementById("primary-cta-btn");
+        if (completedActivities === 0) {
+          ctaBtn.href = "module-assets/1a-offense-vs-defense.html";
+          ctaBtn.textContent = "Start Module 1 →";
+        } else if (completedActivities < window.BasketballCamp.MANIFEST.length) {
+          ctaBtn.href = nextIncompleteFile;
+          ctaBtn.textContent = "Continue Training →";
+        } else {
+          ctaBtn.href = "module-assets/4b-championship-scrimmage-check.html";
+          ctaBtn.textContent = "View All-Star Certificate →";
+        }
+      }
+
+      document.querySelectorAll(".goal-choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          window.BasketballCamp.playClick();
+          window.BasketballCamp.setGoal(btn.dataset.goal);
+          renderOutlineAndGoal();
+          window.BasketballCamp.announce("XP goal updated.");
+        });
+      });
+
+      window.BasketballCamp.init({
+        isHome: true,
+        onReset: () => {
+          renderOutlineAndGoal();
+        }
+      });
+
+      renderOutlineAndGoal();
+    });
+  </script>
+</body>
+</html>

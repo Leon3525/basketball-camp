@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offensive Playbook: 3 Core Plays</title>
+  <script src="../tailwind-cdn/js/tailwind.cdn.min.js"></script>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <!-- Screen-Reader Live Region -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="app-shell space-y-5">
+    <!-- Unified Top Header: Navigation, Status, Title & Directions -->
+    <header class="card-panel space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="top-nav-group flex flex-wrap items-center gap-2.5">
+          <span class="label-kicker">Module 3 • Asset 3A</span>
+          <span id="plays-counter" class="text-xs sm:text-sm font-bold px-2.5 py-1 border-[1.5px] border-[#111111] rounded-[4px] bg-[#f5f5f7]">
+            Plays Mastered: 0 / 3
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2" aria-label="Experience Points Progress">
+            <span id="xp-label" class="text-xs sm:text-sm font-bold tracking-tight">0 / 90 XP</span>
+            <div id="xp-progressbar" class="xp-track" role="progressbar" aria-label="XP Earned" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0">
+              <div id="xp-fill" class="xp-fill"></div>
+            </div>
+          </div>
+
+          <button id="sound-toggle" type="button" class="btn-sound" aria-pressed="true">
+            Sound: On
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1 pt-2.5 border-t border-[#d4d4d8]">
+        <h1 id="playbook-title">Offensive Playbook: 3 Core Plays</h1>
+        <p class="header-directions">
+          Choose a play (keys <strong>1–3</strong>) and step through the 4 stages on the coach's chalkboard. Finish all 3 plays to earn <strong>90 XP</strong> (<strong>+30 XP</strong> per play).
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Playbook Simulator Card -->
+    <section class="card-panel space-y-5" aria-labelledby="playbook-title">
+      <!-- Responsive Side-by-Side Split: Half-Court Board Left + Play Controls Right -->
+      <div class="court-split-even">
+        <!-- Left: Coach's Half-Court Playbook Board (Pale Hardwood) -->
+        <div class="surface-muted p-3 sm:p-5 space-y-3 sticky-court">
+          <!-- Legend Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#111111] px-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="inline-block w-3 h-3 rounded-full bg-[#2563eb]"></span>
+                Offense (O)
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="text-[#dc2626] font-extrabold">✕</span>
+                Defense (X)
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="inline-block w-3 h-3 rounded-full bg-[#f97316] border border-[#111111]"></span>
+                Ball
+              </span>
+            </div>
+            <span id="step-badge" class="uppercase tracking-wider px-2 py-0.5 bg-white border border-[#111111] rounded-[4px]">
+              Step 1 of 4
+            </span>
+          </div>
+
+          <!-- Half-Court SVG Chalkboard -->
+          <svg id="playbook-svg" viewBox="0 0 500 430" class="w-full max-w-[540px] mx-auto h-auto block bg-white border-[1.5px] border-[#111111] rounded-[4px]" role="img" aria-label="Interactive basketball half-court playbook diagram showing player positions, passes, screens, and cuts">
+            <!-- Outer Margin & Pale Hardwood Court Floor -->
+            <rect x="0" y="0" width="500" height="430" fill="#ffffff" />
+            <rect x="24" y="24" width="452" height="382" fill="#fef3c7" stroke="#111111" stroke-width="2" />
+
+            <!-- 3-Point Arc -->
+            <path d="M 66 24 L 66 142 A 184 176 0 0 0 434 142 L 434 24" fill="#fffbeb" stroke="#111111" stroke-width="2" />
+
+            <!-- The Paint (Key) -->
+            <rect x="178" y="24" width="144" height="186" fill="#fef3c7" stroke="#111111" stroke-width="2" />
+
+            <!-- Free-Throw Circle -->
+            <path d="M 196 210 A 54 54 0 0 0 304 210" fill="none" stroke="#111111" stroke-width="2" />
+            <path d="M 196 210 A 54 54 0 0 1 304 210" fill="none" stroke="#111111" stroke-width="1.75" stroke-dasharray="6,5" />
+
+            <!-- Backboard & Hoop -->
+            <line x1="214" y1="46" x2="286" y2="46" stroke="#111111" stroke-width="4" stroke-linecap="square" />
+            <circle cx="250" cy="68" r="14" fill="#ffffff" stroke="#111111" stroke-width="3.5" />
+
+            <!-- Half-Court Line at Bottom -->
+            <line x1="24" y1="406" x2="476" y2="406" stroke="#111111" stroke-width="2.5" />
+            <path d="M 196 406 A 54 54 0 0 1 304 406" fill="none" stroke="#111111" stroke-width="2" />
+
+            <!-- Dynamic Chalkboard Arrows, Pass Lines, Screen Bars & Shot Rings -->
+            <g id="play-annotations"></g>
+
+            <!-- Defenders (Red X's) -->
+            <g id="def-1" class="svg-actor" style="transform: translate(312px, 260px);">
+              <circle cx="0" cy="0" r="15" fill="#ffffff" fill-opacity="0.92" />
+              <line x1="-10" y1="-10" x2="10" y2="10" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+              <line x1="10" y1="-10" x2="-10" y2="10" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+            </g>
+
+            <g id="def-2" class="svg-actor" style="transform: translate(175px, 215px);">
+              <circle cx="0" cy="0" r="15" fill="#ffffff" fill-opacity="0.92" />
+              <line x1="-10" y1="-10" x2="10" y2="10" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+              <line x1="10" y1="-10" x2="-10" y2="10" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+            </g>
+
+            <g id="def-3" class="svg-actor" style="transform: translate(392px, 130px);">
+              <circle cx="0" cy="0" r="15" fill="#ffffff" fill-opacity="0.92" />
+              <line x1="-10" y1="-10" x2="10" y2="10" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+              <line x1="10" y1="-10" x2="-10" y2="10" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+            </g>
+
+            <!-- Offensive Players (Blue Circles) -->
+            <g id="off-you" class="svg-actor" style="transform: translate(335px, 295px);">
+              <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">YOU</text>
+            </g>
+
+            <g id="off-2" class="svg-actor" style="transform: translate(160px, 245px);">
+              <circle cx="0" cy="0" r="16" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#2</text>
+            </g>
+
+            <g id="off-3" class="svg-actor" style="transform: translate(425px, 130px);">
+              <circle cx="0" cy="0" r="16" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#3</text>
+            </g>
+
+            <!-- Basketball -->
+            <g id="play-ball" class="svg-actor" style="transform: translate(352px, 287px);">
+              <circle cx="0" cy="0" r="8" fill="#f97316" stroke="#111111" stroke-width="2.5" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Right: Play Selector, Playback Controls & Step Coaching Card -->
+        <div class="space-y-4">
+          <!-- Play Selector Tabs -->
+          <div class="space-y-2">
+            <span class="label-kicker block">1. Select an Offensive Play</span>
+            <div id="play-tabs" class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="group" aria-label="Offensive Plays"></div>
+          </div>
+
+          <!-- Step-by-Step Coaching Card -->
+          <article class="surface-muted space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="play-kicker" class="label-kicker">Play 1 • Passing &amp; Cutting</span>
+              <span id="play-xp-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] bg-white border border-[#111111] text-[#111111]">
+                +30 XP on Finish
+              </span>
+            </div>
+
+            <div class="space-y-1.5">
+              <h2 id="step-heading">Setup: Wing Spacing</h2>
+              <p id="step-description" class="text-[#111111] leading-relaxed">
+                You have the ball on the right wing while Teammate #2 sets up on the left wing. Notice how your defender plays tight to stop you from dribbling.
+              </p>
+            </div>
+
+            <!-- 4-Step Progress Dots -->
+            <div id="step-pills" class="grid grid-cols-4 gap-2" role="group" aria-label="Play Steps"></div>
+
+            <!-- Playback Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#d4d4d8]">
+              <button id="prev-step-btn" type="button" class="btn-option py-2 px-3.5 text-sm">
+                ← Prev
+              </button>
+
+              <button id="autoplay-btn" type="button" class="btn-option py-2 px-3.5 text-sm" aria-pressed="false">
+                Auto-Play ▶
+              </button>
+
+              <button id="next-step-btn" type="button" class="btn-primary py-2 px-4 text-sm">
+                Next Step →
+              </button>
+            </div>
+
+            <!-- Coach's Takeaway Box -->
+            <div class="p-3.5 rounded-[4px] bg-white border-[1.5px] border-[#111111] text-sm">
+              <strong class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Coach's Key Detail</strong>
+              <span id="step-tip" class="text-[#111111]">Never stand still after you pass—moving without the ball creates easy layups.</span>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Deck Mastery Banner -->
+      <div id="playbook-complete-banner" class="hidden p-4 sm:p-5 rounded-[4px] bg-[#f5f5f7] border-[1.5px] border-[#111111] flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <h2 class="card-title">Playbook Complete — 90 / 90 XP Earned!</h2>
+          <p class="text-[#4b5563]">You ran all 3 core offensive plays: Give &amp; Go, Pick &amp; Roll, and Drive &amp; Kick.</p>
+        </div>
+        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 bg-[#111111] text-white rounded-[4px]">
+          All 3 Plays Mastered ✓
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <script src="../script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ACTIVITY_ID = "3a";
+      const MAX_XP = 90;
+
+      // Initialize Shared Course Engine
+      window.BasketballCamp.init({
+        activityId: ACTIVITY_ID,
+        maxXP: MAX_XP
+      });
+
+      // --- 3 Core Plays Data (4 Steps Each) ---
+      const playsData = [
+        {
+          id: "give-and-go",
+          name: "Give & Go",
+          kicker: "Play 1 • Passing & Cutting",
+          steps: [
+            {
+              shortLabel: "1. Setup",
+              heading: "Setup: Wing Spacing",
+              description:
+                "You hold the ball on the right wing while Teammate #2 gets open on the left wing. Your defender is guarding you closely.",
+              tip: "Look up at the whole court before dribbling so you can spot open teammates.",
+              positions: {
+                you: [335, 295],
+                t2: [160, 245],
+                t3: [425, 130],
+                d1: [312, 260],
+                d2: [175, 215],
+                d3: [392, 130],
+                ball: [352, 287]
+              },
+              annotations: ""
+            },
+            {
+              shortLabel: "2. Give",
+              heading: "Step 1: The 'Give' (Crisp Chest Pass)",
+              description:
+                "You pass the ball to Teammate #2 on the wing. Watch your defender turn their head to look at the basketball!",
+              tip: "Step toward your target as you pass so the ball arrives crisp and on target.",
+              positions: {
+                you: [335, 295],
+                t2: [160, 245],
+                t3: [425, 130],
+                d1: [295, 250],
+                d2: [175, 215],
+                d3: [392, 130],
+                ball: [177, 237]
+              },
+              annotations: `
+                <line x1="316" y1="288" x2="192" y2="248" stroke="#2563eb" stroke-width="3.5" stroke-dasharray="7,5" />
+                <polygon points="180,244 196,241 191,255" fill="#2563eb" />
+                <rect x="220" y="253" width="60" height="20" rx="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+                <text x="250" y="267" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8">PASS</text>
+              `
+            },
+            {
+              shortLabel: "3. Go",
+              heading: "Step 2: The 'Go' (Hard Cut to the Hoop)",
+              description:
+                "The instant you pass, sprint past your distracted defender straight into the open lane toward the basket.",
+              tip: "Change speed explosively—a quick first step leaves defenders behind.",
+              positions: {
+                you: [278, 125],
+                t2: [160, 245],
+                t3: [425, 130],
+                d1: [298, 224],
+                d2: [175, 215],
+                d3: [392, 130],
+                ball: [177, 237]
+              },
+              annotations: `
+                <path d="M 332 280 Q 320 200 286 146" fill="none" stroke="#2563eb" stroke-width="4" />
+                <polygon points="280,136 294,145 281,153" fill="#2563eb" />
+                <rect x="292" y="182" width="78" height="20" rx="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+                <text x="331" y="196" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8">HARD CUT</text>
+              `
+            },
+            {
+              shortLabel: "4. Score",
+              heading: "Step 3: Return Pass & Layup (+2 PTS!)",
+              description:
+                "Teammate #2 delivers a bounce pass right in stride, and you lay the ball softly off the backboard for 2 points!",
+              tip: "Show your hands as a target when cutting so your teammate knows exactly where to pass.",
+              positions: {
+                you: [266, 86],
+                t2: [160, 245],
+                t3: [425, 130],
+                d1: [292, 195],
+                d2: [175, 215],
+                d3: [392, 130],
+                ball: [250, 68]
+              },
+              annotations: `
+                <line x1="178" y1="234" x2="252" y2="104" stroke="#2563eb" stroke-width="3.5" stroke-dasharray="7,5" />
+                <polygon points="258,93 257,110 244,102" fill="#2563eb" />
+                <circle cx="250" cy="68" r="22" fill="none" stroke="#15803d" stroke-width="3.5" />
+                <rect x="190" y="28" width="120" height="22" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.75" />
+                <text x="250" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#15803d">LAYUP! +2 PTS</text>
+              `
+            }
+          ]
+        },
+        {
+          id: "pick-and-roll",
+          name: "Pick & Roll",
+          kicker: "Play 2 • Teamwork & Screens",
+          steps: [
+            {
+              shortLabel: "1. Setup",
+              heading: "Setup: High-Post Alignment",
+              description:
+                "You dribble near the top of the key while Teammate #3 waits near the free-throw line ready to help.",
+              tip: "Wait patiently for your screener to get set before making your move.",
+              positions: {
+                you: [250, 335],
+                t2: [435, 120],
+                t3: [210, 230],
+                d1: [250, 296],
+                d2: [400, 120],
+                d3: [210, 195],
+                ball: [267, 327]
+              },
+              annotations: ""
+            },
+            {
+              shortLabel: "2. Pick",
+              heading: "Step 1: Set the 'Pick' (Solid Screen)",
+              description:
+                "Teammate #3 sprints up beside your defender and stands completely still like a wall to block their path.",
+              tip: "A screener must keep both feet planted and arms tucked in—moving into a defender is an illegal screen foul!",
+              positions: {
+                you: [250, 335],
+                t2: [435, 120],
+                t3: [224, 296],
+                d1: [250, 296],
+                d2: [400, 120],
+                d3: [218, 248],
+                ball: [267, 327]
+              },
+              annotations: `
+                <line x1="210" y1="246" x2="220" y2="274" stroke="#2563eb" stroke-width="3.5" />
+                <line x1="238" y1="282" x2="238" y2="310" stroke="#111111" stroke-width="4.5" stroke-linecap="square" />
+                <rect x="132" y="286" width="68" height="20" rx="3" fill="#ffffff" stroke="#111111" stroke-width="1.5" />
+                <text x="166" y="300" text-anchor="middle" font-size="10.5" font-weight="800" fill="#111111">SCREEN</text>
+              `
+            },
+            {
+              shortLabel: "3. Roll",
+              heading: "Step 2: Dribble Tight & 'Roll' to the Rim",
+              description:
+                "You dribble shoulder-to-shoulder past the screen into the lane while Teammate #3 pivots and rolls toward the hoop.",
+              tip: "Brush right past your teammate's shoulder so your defender cannot squeeze between you.",
+              positions: {
+                you: [168, 225],
+                t2: [435, 120],
+                t3: [238, 155],
+                d1: [248, 282],
+                d2: [400, 120],
+                d3: [195, 195],
+                ball: [185, 217]
+              },
+              annotations: `
+                <path d="M 242 325 Q 190 295 174 244" fill="none" stroke="#2563eb" stroke-width="4" />
+                <polygon points="170,234 182,246 167,250" fill="#2563eb" />
+                <line x1="226" y1="278" x2="236" y2="176" stroke="#2563eb" stroke-width="3.5" />
+                <polygon points="237,165 243,179 229,178" fill="#2563eb" />
+                <rect x="246" y="214" width="54" height="20" rx="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+                <text x="273" y="228" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8">ROLL</text>
+              `
+            },
+            {
+              shortLabel: "4. Score",
+              heading: "Step 3: Pocket Pass & Easy Finish (+2 PTS!)",
+              description:
+                "Defender X3 steps over to stop your drive, leaving Teammate #3 open at the basket for a quick pass and 2-point layup!",
+              tip: "Read the help defender: if they step up to stop you, pass to the roller; if they stay back, shoot it yourself!",
+              positions: {
+                you: [168, 225],
+                t2: [435, 120],
+                t3: [242, 92],
+                d1: [242, 265],
+                d2: [400, 120],
+                d3: [195, 195],
+                ball: [250, 68]
+              },
+              annotations: `
+                <line x1="180" y1="212" x2="232" y2="108" stroke="#2563eb" stroke-width="3.5" stroke-dasharray="7,5" />
+                <polygon points="238,98 237,114 224,107" fill="#2563eb" />
+                <circle cx="250" cy="68" r="22" fill="none" stroke="#15803d" stroke-width="3.5" />
+                <rect x="190" y="28" width="120" height="22" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.75" />
+                <text x="250" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#15803d">LAYUP! +2 PTS</text>
+              `
+            }
+          ]
+        },
+        {
+          id: "drive-and-kick",
+          name: "Drive & Kick",
+          kicker: "Play 3 • Attacking & Spacing",
+          steps: [
+            {
+              shortLabel: "1. Setup",
+              heading: "Setup: 3-Point Corner Spacing",
+              description:
+                "You hold the ball on the left wing while Teammate #2 spots up behind the right 3-point arc.",
+              tip: "Good floor spacing stretches the defense and opens wide driving lanes.",
+              positions: {
+                you: [155, 305],
+                t2: [448, 125],
+                t3: [75, 145],
+                d1: [172, 272],
+                d2: [395, 135],
+                d3: [108, 145],
+                ball: [172, 297]
+              },
+              annotations: ""
+            },
+            {
+              shortLabel: "2. Drive",
+              heading: "Step 1: Attack the Lane ('Drive')",
+              description:
+                "You dribble past your defender straight into the Paint, forcing the defense to react.",
+              tip: "Keep your head up while dribbling into the paint so you can see every defender on the floor.",
+              positions: {
+                you: [225, 175],
+                t2: [448, 125],
+                t3: [75, 145],
+                d1: [195, 225],
+                d2: [380, 135],
+                d3: [108, 145],
+                ball: [242, 167]
+              },
+              annotations: `
+                <line x1="164" y1="290" x2="215" y2="192" stroke="#2563eb" stroke-width="4" />
+                <polygon points="221,182 220,198 207,191" fill="#2563eb" />
+                <rect x="132" y="226" width="60" height="20" rx="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+                <text x="162" y="240" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8">DRIVE</text>
+              `
+            },
+            {
+              shortLabel: "3. Help",
+              heading: "Step 2: Draw Help Defense",
+              description:
+                "Defender X2 leaves Teammate #2 alone in the corner to help stop you in the Paint.",
+              tip: "Never force a tough shot over two defenders when a teammate is standing wide open!",
+              positions: {
+                you: [235, 145],
+                t2: [448, 125],
+                t3: [75, 145],
+                d1: [204, 185],
+                d2: [285, 138],
+                d3: [108, 145],
+                ball: [252, 137]
+              },
+              annotations: `
+                <line x1="392" y1="136" x2="310" y2="138" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="5,4" />
+                <polygon points="298,138 313,131 313,145" fill="#dc2626" />
+                <rect x="316" y="110" width="84" height="20" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+                <text x="358" y="124" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">HELP DEFENSE</text>
+              `
+            },
+            {
+              shortLabel: "4. Kick 3",
+              heading: "Step 3: 'Kick' Pass & Open 3-Pointer (+3 PTS!)",
+              description:
+                "You 'kick' the ball out to wide-open Teammate #2 behind the 3-point arc for a clean 3-point shot!",
+              tip: "Keep both feet behind the 3-point line on catch-and-shoot shots to earn all 3 points.",
+              positions: {
+                you: [235, 145],
+                t2: [448, 125],
+                t3: [75, 145],
+                d1: [204, 185],
+                d2: [315, 136],
+                d3: [108, 145],
+                ball: [250, 68]
+              },
+              annotations: `
+                <line x1="254" y1="143" x2="424" y2="127" stroke="#2563eb" stroke-width="3.5" stroke-dasharray="7,5" />
+                <polygon points="435,126 421,134 420,120" fill="#2563eb" />
+                <path d="M 442 115 Q 355 58 266 68" fill="none" stroke="#15803d" stroke-width="3" stroke-dasharray="6,4" />
+                <circle cx="250" cy="68" r="22" fill="none" stroke="#15803d" stroke-width="3.5" />
+                <rect x="186" y="28" width="128" height="22" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.75" />
+                <text x="250" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#15803d">3-POINTER! +3 PTS</text>
+              `
+            }
+          ]
+        }
+      ];
+
+      // --- DOM References ---
+      const playTabsContainer = document.getElementById("play-tabs");
+      const playsCounter = document.getElementById("plays-counter");
+      const completeBanner = document.getElementById("playbook-complete-banner");
+
+      const stepBadge = document.getElementById("step-badge");
+      const playKicker = document.getElementById("play-kicker");
+      const playXpBadge = document.getElementById("play-xp-badge");
+      const stepHeading = document.getElementById("step-heading");
+      const stepDescription = document.getElementById("step-description");
+      const stepTip = document.getElementById("step-tip");
+      const stepPillsContainer = document.getElementById("step-pills");
+
+      const prevStepBtn = document.getElementById("prev-step-btn");
+      const nextStepBtn = document.getElementById("next-step-btn");
+      const autoplayBtn = document.getElementById("autoplay-btn");
+
+      const offYou = document.getElementById("off-you");
+      const off2 = document.getElementById("off-2");
+      const off3 = document.getElementById("off-3");
+      const def1 = document.getElementById("def-1");
+      const def2 = document.getElementById("def-2");
+      const def3 = document.getElementById("def-3");
+      const playBall = document.getElementById("play-ball");
+      const playAnnotations = document.getElementById("play-annotations");
+
+      // --- State ---
+      let activePlayIndex = 0;
+      let activeStepIndex = 0;
+      let autoPlayTimer = null;
+      const masteredPlays = new Set();
+      const xpPerPlay = 30;
+
+      function stopAutoPlay() {
+        if (autoPlayTimer) {
+          clearInterval(autoPlayTimer);
+          autoPlayTimer = null;
+        }
+        autoplayBtn.setAttribute("aria-pressed", "false");
+        autoplayBtn.textContent = "Auto-Play ▶";
+      }
+
+      function setActorPos(el, coords) {
+        el.style.transform = `translate(${coords[0]}px, ${coords[1]}px)`;
+      }
+
+      function markPlayMastered(playId) {
+        if (!masteredPlays.has(playId)) {
+          masteredPlays.add(playId);
+          const count = masteredPlays.size;
+          const xp = count * xpPerPlay;
+
+          playsCounter.textContent = `Plays Mastered: ${count} / ${playsData.length}`;
+          window.BasketballCamp.setActivityXP(ACTIVITY_ID, xp, MAX_XP);
+
+          if (count === playsData.length) {
+            completeBanner.classList.remove("hidden");
+            window.BasketballCamp.playFanfare();
+          } else {
+            window.BasketballCamp.playChime();
+          }
+        }
+      }
+
+      function renderPlayTabs() {
+        playTabsContainer.innerHTML = "";
+        playsData.forEach((play, idx) => {
+          const isSelected = idx === activePlayIndex;
+          const isMastered = masteredPlays.has(play.id);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.key = String(idx + 1);
+          btn.className = "zone-pill text-center justify-center w-full";
+          btn.setAttribute("aria-pressed", String(isSelected));
+          if (isMastered) {
+            btn.classList.add("is-discovered");
+          }
+          btn.textContent = `${idx + 1}. ${play.name}${isMastered ? " ✓" : ""}`;
+
+          btn.addEventListener("click", () => {
+            stopAutoPlay();
+            window.BasketballCamp.playClick();
+            activePlayIndex = idx;
+            activeStepIndex = 0;
+            renderStage(true);
+          });
+
+          playTabsContainer.appendChild(btn);
+        });
+      }
+
+      function renderStage(shouldAnnounce = true) {
+        const play = playsData[activePlayIndex];
+        const step = play.steps[activeStepIndex];
+        const isFinalStep = activeStepIndex === play.steps.length - 1;
+
+        if (isFinalStep) {
+          markPlayMastered(play.id);
+        }
+
+        renderPlayTabs();
+
+        // Update SVG Board Actors & Annotations
+        setActorPos(offYou, step.positions.you);
+        setActorPos(off2, step.positions.t2);
+        setActorPos(off3, step.positions.t3);
+        setActorPos(def1, step.positions.d1);
+        setActorPos(def2, step.positions.d2);
+        setActorPos(def3, step.positions.d3);
+        setActorPos(playBall, step.positions.ball);
+        playAnnotations.innerHTML = step.annotations;
+
+        // Update Labels & Coaching Text
+        stepBadge.textContent = `Step ${activeStepIndex + 1} of ${play.steps.length}`;
+        playKicker.textContent = play.kicker;
+        stepHeading.textContent = step.heading;
+        stepDescription.textContent = step.description;
+        stepTip.textContent = step.tip;
+
+        if (masteredPlays.has(play.id)) {
+          playXpBadge.textContent = "Mastered ✓ (+30 XP)";
+          playXpBadge.className =
+            "text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] bg-[#111111] text-white";
+        } else {
+          playXpBadge.textContent = "+30 XP on Finish";
+          playXpBadge.className =
+            "text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] bg-white border border-[#111111] text-[#111111]";
+        }
+
+        // Render 4-Step Progress Pills
+        stepPillsContainer.innerHTML = "";
+        play.steps.forEach((st, idx) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          const isCurrent = idx === activeStepIndex;
+          const isVisited = idx <= activeStepIndex;
+
+          pill.className = `py-2 px-2 text-xs font-bold rounded-[4px] border-[1.5px] transition-colors ${
+            isCurrent
+              ? "bg-[#111111] text-white border-[#111111]"
+              : isVisited
+              ? "bg-white text-[#111111] border-[#111111]"
+              : "bg-white text-[#4b5563] border-[#d4d4d8]"
+          }`;
+          pill.setAttribute("aria-pressed", String(isCurrent));
+          pill.textContent = st.shortLabel;
+
+          pill.addEventListener("click", () => {
+            stopAutoPlay();
+            window.BasketballCamp.playClick();
+            activeStepIndex = idx;
+            renderStage(true);
+          });
+
+          stepPillsContainer.appendChild(pill);
+        });
+
+        // Update Prev / Next Buttons
+        prevStepBtn.disabled = activeStepIndex === 0;
+        prevStepBtn.classList.toggle("opacity-40", activeStepIndex === 0);
+
+        if (isFinalStep && activePlayIndex < playsData.length - 1) {
+          nextStepBtn.textContent = `Next Play: ${playsData[activePlayIndex + 1].name} →`;
+        } else if (isFinalStep) {
+          nextStepBtn.textContent = "Replay Step 1 ↺";
+        } else {
+          nextStepBtn.textContent = "Next Step →";
+        }
+
+        if (shouldAnnounce) {
+          window.BasketballCamp.announce(
+            `${play.name}, Step ${activeStepIndex + 1} of ${play.steps.length}: ${step.heading}. ${step.description}`
+          );
+        }
+      }
+
+      // --- Playback Event Listeners ---
+      prevStepBtn.addEventListener("click", () => {
+        if (activeStepIndex > 0) {
+          stopAutoPlay();
+          window.BasketballCamp.playClick();
+          activeStepIndex--;
+          renderStage(true);
+        }
+      });
+
+      nextStepBtn.addEventListener("click", () => {
+        stopAutoPlay();
+        window.BasketballCamp.playClick();
+        const play = playsData[activePlayIndex];
+        if (activeStepIndex < play.steps.length - 1) {
+          activeStepIndex++;
+        } else if (activePlayIndex < playsData.length - 1) {
+          activePlayIndex++;
+          activeStepIndex = 0;
+        } else {
+          activeStepIndex = 0;
+        }
+        renderStage(true);
+      });
+
+      autoplayBtn.addEventListener("click", () => {
+        if (autoPlayTimer) {
+          stopAutoPlay();
+          window.BasketballCamp.playClick();
+          return;
+        }
+
+        window.BasketballCamp.playClick();
+        const play = playsData[activePlayIndex];
+        if (activeStepIndex >= play.steps.length - 1) {
+          activeStepIndex = 0;
+          renderStage(true);
+        }
+
+        autoplayBtn.setAttribute("aria-pressed", "true");
+        autoplayBtn.textContent = "Pause ❚❚";
+
+        autoPlayTimer = setInterval(() => {
+          const currentPlay = playsData[activePlayIndex];
+          if (activeStepIndex < currentPlay.steps.length - 1) {
+            activeStepIndex++;
+            renderStage(true);
+          } else {
+            stopAutoPlay();
+          }
+        }, 1600);
+      });
+
+      // Initialize Play 1, Step 1
+      renderStage(false);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 1 Check: You Make the Call</title>
+  <script src="../tailwind-cdn/js/tailwind.cdn.min.js"></script>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <!-- Screen-Reader Live Region -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="app-shell space-y-5">
+    <!-- Unified Top Header: Navigation, Status, Title & Directions -->
+    <header class="card-panel space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="top-nav-group flex flex-wrap items-center gap-2.5">
+          <span class="label-kicker">Module 1 • Asset 1C</span>
+          <span id="question-counter" class="text-xs sm:text-sm font-bold px-2.5 py-1 border-[1.5px] border-[#111111] rounded-[4px] bg-[#f5f5f7]">
+            Question 1 of 6
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- XP Counter -->
+          <div class="flex items-center gap-2" aria-label="Experience Points Progress">
+            <span id="xp-label" class="text-xs sm:text-sm font-bold tracking-tight">0 / 120 XP</span>
+            <div id="xp-progressbar" class="xp-track" role="progressbar" aria-label="XP Earned" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0">
+              <div id="xp-fill" class="xp-fill"></div>
+            </div>
+          </div>
+
+          <!-- 3 Referee Lives (Monochrome Geometric Indicators) -->
+          <div id="lives-wrapper" class="flex items-center gap-1.5" role="img" aria-label="3 of 3 referee lives remaining">
+            <span class="text-xs sm:text-sm font-bold">Lives:</span>
+            <div id="lives-indicators" class="flex items-center gap-1"></div>
+          </div>
+
+          <button id="sound-toggle" type="button" class="btn-sound" aria-pressed="true">
+            Sound: On
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1 pt-2.5 border-t border-[#d4d4d8]">
+        <h1 id="quiz-title">Module 1 Check: You Make the Call</h1>
+        <p class="header-directions">
+          Read each court play and blow the whistle on the right call (or press keys <strong>1–4</strong>). Earn <strong>+20 XP</strong> for each correct decision before losing all 3 referee lives.
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Assessment Container -->
+    <section class="card-panel" aria-labelledby="quiz-title">
+      <!-- Dynamic Quiz Body -->
+      <div id="quiz-stage"></div>
+    </section>
+  </main>
+
+  <script src="../script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ACTIVITY_ID = "1c";
+      const MAX_XP = 120;
+
+      // Initialize Shared Course Engine
+      window.BasketballCamp.init({
+        activityId: ACTIVITY_ID,
+        maxXP: MAX_XP
+      });
+
+      // --- 6 Concrete Court Scenarios (Pale Hardwood Floors) ---
+      const scenarios = [
+        {
+          id: "double-dribble",
+          label: "Play 1 • Ball-Handling",
+          prompt: "Leon stops dribbling, holds the ball with two hands, and starts dribbling again.",
+          diagramSvg: `
+            <svg viewBox="0 0 540 100" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Diagram showing a player stopping their dribble with two hands and bouncing the ball again">
+              <rect x="8" y="8" width="524" height="84" fill="#fef3c7" />
+              <circle cx="110" cy="50" r="16" fill="#2563eb" />
+              <text x="110" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">LEON</text>
+              <circle cx="136" cy="44" r="7" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <line x1="158" y1="50" x2="215" y2="50" stroke="#111111" stroke-width="2.5" stroke-dasharray="4,4" />
+              <rect x="225" y="32" width="90" height="36" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5" />
+              <text x="270" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#111111">2-HAND HOLD</text>
+              <line x1="325" y1="50" x2="382" y2="50" stroke="#dc2626" stroke-width="2.5" />
+              <circle cx="395" cy="50" r="7" fill="#f97316" stroke="#dc2626" stroke-width="2.5" />
+              <text x="456" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#b91c1c">DRIBBLES AGAIN</text>
+            </svg>
+          `,
+          options: ["Traveling", "Double Dribble", "Foul", "Out of Bounds"],
+          answer: "Double Dribble",
+          explanation: "Once you stop your dribble and hold the ball, you can only pass or shoot—dribbling again is a Double Dribble."
+        },
+        {
+          id: "traveling",
+          label: "Play 2 • Footwork Rule",
+          prompt: "Maya catches a pass near the hoop and takes 4 big steps without bouncing the ball.",
+          diagramSvg: `
+            <svg viewBox="0 0 540 100" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Diagram showing a player taking four steps while holding the ball without dribbling">
+              <rect x="8" y="8" width="524" height="84" fill="#fef3c7" />
+              <circle cx="105" cy="50" r="16" fill="#2563eb" />
+              <text x="105" y="54" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">MAYA</text>
+              <circle cx="123" cy="40" r="7" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <rect x="165" y="40" width="22" height="12" rx="3" fill="#111111" />
+              <text x="176" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#111111">1</text>
+              <rect x="225" y="34" width="22" height="12" rx="3" fill="#111111" />
+              <text x="236" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#111111">2</text>
+              <rect x="285" y="40" width="22" height="12" rx="3" fill="#dc2626" />
+              <text x="296" y="70" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">3</text>
+              <rect x="345" y="34" width="22" height="12" rx="3" fill="#dc2626" />
+              <text x="356" y="70" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">4</text>
+              <text x="452" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#b91c1c">0 DRIBBLES</text>
+            </svg>
+          `,
+          options: ["Offense", "Out of Bounds", "Traveling", "Double Dribble"],
+          answer: "Traveling",
+          explanation: "Taking more than two steps while holding the ball without dribbling is Traveling."
+        },
+        {
+          id: "offense",
+          label: "Play 3 • Team Possession",
+          prompt: "Your teammate grabs a rebound, so your team now controls the basketball and attacks the hoop.",
+          diagramSvg: `
+            <svg viewBox="0 0 540 100" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Diagram showing your blue team with the basketball attacking toward the opponent hoop">
+              <rect x="8" y="8" width="524" height="84" fill="#fef3c7" />
+              <circle cx="150" cy="50" r="16" fill="#2563eb" />
+              <text x="150" y="54" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">YOU</text>
+              <circle cx="172" cy="43" r="7" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <line x1="200" y1="50" x2="395" y2="50" stroke="#2563eb" stroke-width="4" />
+              <polygon points="410,50 392,40 392,60" fill="#2563eb" />
+              <circle cx="465" cy="50" r="11" fill="#ffffff" stroke="#111111" stroke-width="3" />
+              <text x="465" y="78" text-anchor="middle" font-size="10" font-weight="800" fill="#111111">THEIR HOOP</text>
+            </svg>
+          `,
+          options: ["Defense", "Offense", "Foul", "Traveling"],
+          answer: "Offense",
+          explanation: "When your team has the basketball and is trying to score, you are on Offense."
+        },
+        {
+          id: "foul",
+          label: "Play 4 • Body Contact",
+          prompt: "A defender reaches in and slaps the shooter's arm while they are trying to shoot.",
+          diagramSvg: `
+            <svg viewBox="0 0 540 100" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Diagram showing illegal contact between a red defender and blue shooter">
+              <rect x="8" y="8" width="524" height="84" fill="#fef3c7" />
+              <circle cx="215" cy="52" r="16" fill="#2563eb" />
+              <text x="215" y="56" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">SHOT</text>
+              <circle cx="235" cy="36" r="7" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <line x1="256" y1="36" x2="282" y2="62" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="282" y1="36" x2="256" y2="62" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <text x="365" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#b91c1c">ILLEGAL ARM HIT</text>
+            </svg>
+          `,
+          options: ["Double Dribble", "Out of Bounds", "Defense", "Foul"],
+          answer: "Foul",
+          explanation: "Illegal body contact—like hitting a shooter's arm, pushing, or tripping—is a Foul."
+        },
+        {
+          id: "out-of-bounds",
+          label: "Play 5 • Court Boundaries",
+          prompt: "Sam dribbles near the edge of the court and his sneaker steps right onto the white sideline.",
+          diagramSvg: `
+            <svg viewBox="0 0 540 100" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Diagram showing a player stepping on the boundary sideline with the ball">
+              <rect x="8" y="8" width="524" height="84" fill="#f5f5f7" />
+              <rect x="30" y="16" width="280" height="68" fill="#fef3c7" stroke="#111111" stroke-width="2.5" />
+              <text x="145" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#111111">INSIDE COURT</text>
+              <circle cx="310" cy="50" r="15" fill="#2563eb" stroke="#dc2626" stroke-width="3" />
+              <text x="310" y="54" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">SAM</text>
+              <text x="415" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#b91c1c">ON SIDELINE</text>
+            </svg>
+          `,
+          options: ["Out of Bounds", "Traveling", "Foul", "Offense"],
+          answer: "Out of Bounds",
+          explanation: "When the ball or the player holding it touches on or outside a boundary line, play stops for Out of Bounds."
+        },
+        {
+          id: "defense",
+          label: "Play 6 • Protecting Your Hoop",
+          prompt: "The other team just scored a basket and now has the ball, so your team hustles back to protect your hoop.",
+          diagramSvg: `
+            <svg viewBox="0 0 540 100" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Diagram showing your blue team hustling back to protect your hoop against red opponents">
+              <rect x="8" y="8" width="524" height="84" fill="#fef3c7" />
+              <circle cx="75" cy="50" r="11" fill="#ffffff" stroke="#111111" stroke-width="3" />
+              <text x="75" y="78" text-anchor="middle" font-size="10" font-weight="800" fill="#111111">OUR HOOP</text>
+              <circle cx="195" cy="50" r="16" fill="#2563eb" />
+              <text x="195" y="54" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">YOU</text>
+              <line x1="275" y1="38" x2="299" y2="62" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="299" y1="38" x2="275" y2="62" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="262" cy="44" r="7" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <text x="410" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#b91c1c">STOP THEM FROM SCORING</text>
+            </svg>
+          `,
+          options: ["Offense", "Double Dribble", "Defense", "Out of Bounds"],
+          answer: "Defense",
+          explanation: "When the other team has the ball, your job is Defense—staying between your opponent and your hoop."
+        }
+      ];
+
+      // --- DOM References ---
+      const quizStage = document.getElementById("quiz-stage");
+      const questionCounter = document.getElementById("question-counter");
+      const xpLabel = document.getElementById("xp-label");
+      const xpFill = document.getElementById("xp-fill");
+      const xpProgressbar = document.getElementById("xp-progressbar");
+      const livesWrapper = document.getElementById("lives-wrapper");
+      const livesIndicators = document.getElementById("lives-indicators");
+
+      // --- Quiz State ---
+      const maxLives = 3;
+      const xpPerQuestion = 20;
+
+      let currentIndex = 0;
+      let lives = maxLives;
+      let xp = 0;
+      let correctCount = 0;
+
+      function renderHeaderStatus() {
+        xpLabel.textContent = `${xp} / ${MAX_XP} XP`;
+        xpFill.style.width = `${(xp / MAX_XP) * 100}%`;
+        xpProgressbar.setAttribute("aria-valuenow", String(xp));
+
+        if (xp > 0) {
+          window.BasketballCamp.setActivityXP(ACTIVITY_ID, xp, MAX_XP);
+        }
+
+        livesWrapper.setAttribute("aria-label", `${lives} of ${maxLives} referee lives remaining`);
+        livesIndicators.innerHTML = "";
+
+        for (let i = 0; i < maxLives; i++) {
+          const isAlive = i < lives;
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("width", "20");
+          svg.setAttribute("height", "20");
+          svg.setAttribute("viewBox", "0 0 20 20");
+          svg.setAttribute("aria-hidden", "true");
+
+          if (isAlive) {
+            svg.innerHTML = `
+              <rect x="2" y="2" width="16" height="16" rx="3" fill="#111111" stroke="#111111" stroke-width="1.5" />
+              <circle cx="10" cy="10" r="3" fill="#ffffff" />
+            `;
+          } else {
+            svg.innerHTML = `
+              <rect x="2" y="2" width="16" height="16" rx="3" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.5" />
+              <line x1="6.5" y1="6.5" x2="13.5" y2="13.5" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round" />
+              <line x1="13.5" y1="6.5" x2="6.5" y2="13.5" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round" />
+            `;
+          }
+
+          livesIndicators.appendChild(svg);
+        }
+      }
+
+      function resetQuiz() {
+        currentIndex = 0;
+        lives = maxLives;
+        xp = 0;
+        correctCount = 0;
+        window.BasketballCamp.playClick();
+        renderScenario();
+        window.BasketballCamp.announce("Quiz restarted. Question 1 of 6. 3 referee lives remaining.");
+      }
+
+      function renderGameOver() {
+        questionCounter.textContent = "Out of Lives";
+        renderHeaderStatus();
+
+        quizStage.innerHTML = `
+          <div class="surface-muted space-y-5 text-center py-8 px-6">
+            <div class="inline-block px-3 py-1 text-xs font-bold uppercase tracking-wider bg-[#fef2f2] text-[#b91c1c] border-[1.5px] border-[#dc2626] rounded-[4px]">
+              3 Referee Whistles
+            </div>
+            <div class="space-y-2 max-w-lg mx-auto">
+              <h2>Out of Referee Lives</h2>
+              <p class="text-[#4b5563]">
+                You made <strong>${correctCount}</strong> right call${correctCount === 1 ? "" : "s"} and earned <strong>${xp} XP</strong>. Review the feedback and try again!
+              </p>
+            </div>
+            <div>
+              <button id="try-again-btn" type="button" class="btn-primary">
+                Try Again
+              </button>
+            </div>
+          </div>
+        `;
+
+        const retryBtn = document.getElementById("try-again-btn");
+        retryBtn.addEventListener("click", resetQuiz);
+        retryBtn.focus();
+      }
+
+      function renderSummary() {
+        questionCounter.textContent = "Completed • 6 of 6";
+        renderHeaderStatus();
+        if (correctCount === scenarios.length) {
+          window.BasketballCamp.playFanfare();
+        }
+
+        quizStage.innerHTML = `
+          <div class="surface-muted space-y-5 text-center py-8 px-6">
+            <div class="inline-block px-3 py-1 text-xs font-bold uppercase tracking-wider bg-[#111111] text-white rounded-[4px]">
+              Module 1 Assessment Complete ✓
+            </div>
+            <div class="space-y-2 max-w-lg mx-auto">
+              <h2>Great Refereeing! You Scored ${correctCount} / ${scenarios.length}</h2>
+              <p class="text-[#4b5563]">
+                You earned <strong>${xp} / ${MAX_XP} XP</strong> with <strong>${lives}</strong> referee ${lives === 1 ? "life" : "lives"} left. You're ready for Module 2: Know Your Court.
+              </p>
+            </div>
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-1">
+              <div class="bg-white border border-[#d4d4d8] rounded-[4px] p-3">
+                <div class="text-xs font-bold uppercase text-[#4b5563]">Calls Right</div>
+                <div class="text-xl font-bold text-[#111111]">${correctCount} / ${scenarios.length}</div>
+              </div>
+              <div class="bg-white border border-[#d4d4d8] rounded-[4px] p-3">
+                <div class="text-xs font-bold uppercase text-[#4b5563]">XP Earned</div>
+                <div class="text-xl font-bold text-[#111111]">${xp} XP</div>
+              </div>
+              <div class="bg-white border border-[#d4d4d8] rounded-[4px] p-3">
+                <div class="text-xs font-bold uppercase text-[#4b5563]">Lives Left</div>
+                <div class="text-xl font-bold text-[#111111]">${lives} / ${maxLives}</div>
+              </div>
+            </div>
+            <div class="pt-2">
+              <button id="play-again-btn" type="button" class="btn-primary">
+                Play Quiz Again
+              </button>
+            </div>
+          </div>
+        `;
+
+        const replayBtn = document.getElementById("play-again-btn");
+        replayBtn.addEventListener("click", resetQuiz);
+        window.BasketballCamp.announce(
+          `Module 1 assessment complete. You scored ${correctCount} out of ${scenarios.length} and earned ${xp} XP.`
+        );
+      }
+
+      function renderScenario() {
+        if (lives <= 0) {
+          renderGameOver();
+          return;
+        }
+        if (currentIndex >= scenarios.length) {
+          renderSummary();
+          return;
+        }
+
+        const item = scenarios[currentIndex];
+        questionCounter.textContent = `Question ${currentIndex + 1} of ${scenarios.length}`;
+        renderHeaderStatus();
+
+        quizStage.innerHTML = `
+          <div class="surface-muted space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="label-kicker">${item.label}</span>
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-white border border-[#d4d4d8] rounded-[4px] text-[#4b5563]">
+                +20 XP
+              </span>
+            </div>
+
+            ${item.diagramSvg}
+
+            <h2>${item.prompt}</h2>
+
+            <!-- 2x2 Choice Grid -->
+            <div id="choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label="Referee Call Options">
+              ${item.options
+                .map(
+                  (opt, idx) => `
+                <button type="button" data-key="${idx + 1}" data-option="${opt}" class="btn-choice">
+                  <span><strong class="text-xs font-bold uppercase text-[#4b5563] mr-2">${idx + 1}.</strong>${opt}</span>
+                  <span class="choice-badge text-xs font-bold uppercase tracking-wider" aria-hidden="true"></span>
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+
+            <!-- Feedback Region (Hidden until answer chosen) -->
+            <div id="feedback-panel" class="hidden"></div>
+          </div>
+        `;
+
+        const choiceButtons = Array.from(quizStage.querySelectorAll(".btn-choice"));
+        const feedbackPanel = document.getElementById("feedback-panel");
+
+        choiceButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const selected = btn.dataset.option;
+            const isCorrect = selected === item.answer;
+
+            // Immediately lock all choices
+            choiceButtons.forEach((b) => {
+              b.disabled = true;
+              const optName = b.dataset.option;
+              const badge = b.querySelector(".choice-badge");
+
+              if (optName === item.answer) {
+                b.classList.add("is-correct");
+                badge.textContent = "✓ Right Call";
+              } else if (optName === selected && !isCorrect) {
+                b.classList.add("is-wrong");
+                badge.textContent = "✕ Your Call";
+              } else {
+                b.classList.add("is-dimmed");
+              }
+            });
+
+            if (isCorrect) {
+              correctCount++;
+              xp += xpPerQuestion;
+              window.BasketballCamp.playCorrect();
+              renderHeaderStatus();
+
+              const isLast = currentIndex === scenarios.length - 1;
+              feedbackPanel.className = "feedback-correct flex flex-wrap items-center justify-between gap-4";
+              feedbackPanel.innerHTML = `
+                <div class="space-y-1 flex-1 min-w-[220px]">
+                  <div class="text-sm font-bold uppercase tracking-wider text-[#15803d]">✓ Right Call (+20 XP)</div>
+                  <p>${item.explanation}</p>
+                </div>
+                <button id="next-btn" type="button" class="btn-primary">
+                  ${isLast ? "See Final Score →" : "Next Scenario →"}
+                </button>
+              `;
+
+              window.BasketballCamp.announce(`Correct! ${item.answer}. ${item.explanation}`);
+            } else {
+              lives = Math.max(0, lives - 1);
+              window.BasketballCamp.playWhistle();
+              renderHeaderStatus();
+
+              const outOfLives = lives === 0;
+              const isLast = currentIndex === scenarios.length - 1;
+              const nextLabel = outOfLives
+                ? "See Results →"
+                : isLast
+                ? "See Final Score →"
+                : "Next Scenario →";
+
+              feedbackPanel.className = "feedback-wrong flex flex-wrap items-center justify-between gap-4";
+              feedbackPanel.innerHTML = `
+                <div class="space-y-1 flex-1 min-w-[220px]">
+                  <div class="text-sm font-bold uppercase tracking-wider text-[#b91c1c]">✕ Whistle — Right Call: ${item.answer}</div>
+                  <p>${item.explanation}</p>
+                </div>
+                <button id="next-btn" type="button" class="btn-primary">
+                  ${nextLabel}
+                </button>
+              `;
+
+              window.BasketballCamp.announce(
+                `Incorrect. The right call is ${item.answer}. ${item.explanation} ${lives} referee lives remaining.`
+              );
+            }
+
+            const nextBtn = document.getElementById("next-btn");
+            nextBtn.addEventListener("click", () => {
+              window.BasketballCamp.playClick();
+              currentIndex++;
+              renderScenario();
+            });
+          });
+        });
+      }
+
+      // Initialize first scenario
+      renderScenario();
+    });
+  </script>
+</body>
+</html>

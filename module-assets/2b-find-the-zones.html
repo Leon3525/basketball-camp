@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 2 Check: Find the Zone &amp; Count the Points</title>
+  <script src="../tailwind-cdn/js/tailwind.cdn.min.js"></script>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <!-- Screen-Reader Live Region -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="app-shell space-y-5">
+    <!-- Unified Top Header: Navigation, Status, Title & Directions -->
+    <header class="card-panel space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="top-nav-group flex flex-wrap items-center gap-2.5">
+          <span class="label-kicker">Module 2 • Asset 2B</span>
+          <span id="round-counter" class="text-xs sm:text-sm font-bold px-2.5 py-1 border-[1.5px] border-[#111111] rounded-[4px] bg-[#f5f5f7]">
+            Round 1 of 6
+          </span>
+          <span id="score-counter" class="text-xs sm:text-sm font-bold px-2.5 py-1 border-[1.5px] border-[#d4d4d8] rounded-[4px] bg-white">
+            Score: 0 / 6
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2" aria-label="Experience Points Progress">
+            <span id="xp-label" class="text-xs sm:text-sm font-bold tracking-tight">0 / 120 XP</span>
+            <div id="xp-progressbar" class="xp-track" role="progressbar" aria-label="XP Earned" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0">
+              <div id="xp-fill" class="xp-fill"></div>
+            </div>
+          </div>
+
+          <button id="sound-toggle" type="button" class="btn-sound" aria-pressed="true">
+            Sound: On
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1 pt-2.5 border-t border-[#d4d4d8]">
+        <h1 id="quiz-title">Module 2 Check: Find the Zone &amp; Count the Points</h1>
+        <p class="header-directions">
+          Complete 6 alternating challenges—click target court zones on the map and score shots from around the arc (+20 XP per round).
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Assessment Card -->
+    <section class="card-panel" aria-labelledby="quiz-title">
+      <!-- Responsive Side-by-Side Split: Half-Court Left + Challenge Panel Right -->
+      <div class="court-split-even">
+        <!-- Left: Architectural Half-Court SVG (Pale Hardwood) -->
+        <div id="court-wrapper" class="surface-muted p-3 sm:p-5 space-y-2.5 sticky-court">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#4b5563] px-1">
+            <span>Half-Court Diagram</span>
+            <span id="court-mode-hint">Click the target zone on the court</span>
+          </div>
+
+          <svg id="half-court-svg" viewBox="0 0 500 430" class="w-full max-w-[540px] mx-auto h-auto block bg-white border-[1.5px] border-[#111111] rounded-[4px]" role="group" aria-label="Basketball half-court diagram">
+            <!-- Outer Margin -->
+            <rect x="0" y="0" width="500" height="430" fill="#ffffff" />
+
+            <!-- 1. Beyond the 3-Point Arc (Base Hardwood Layer) -->
+            <g id="hotspot-three" class="court-hotspot" role="button" tabindex="0" aria-label="Beyond the 3-Point Arc">
+              <rect class="hotspot-surface" x="24" y="24" width="452" height="382" fill="#fef3c7" stroke="#111111" stroke-width="2" />
+            </g>
+
+            <!-- 2. Inside the 3-Point Arc -->
+            <g id="hotspot-two" class="court-hotspot" role="button" tabindex="0" aria-label="Inside the 3-Point Arc">
+              <path class="hotspot-surface" d="M 66 24 L 66 142 A 184 176 0 0 0 434 142 L 434 24 Z" fill="#fffbeb" stroke="#111111" stroke-width="2" />
+            </g>
+
+            <!-- 3. The Paint (Key) -->
+            <g id="hotspot-paint" class="court-hotspot" role="button" tabindex="0" aria-label="The Paint (Key)">
+              <rect class="hotspot-surface" x="178" y="24" width="144" height="186" fill="#fef3c7" stroke="#111111" stroke-width="2" />
+            </g>
+
+            <!-- Free-Throw Circle (Decorative Architectural Arcs) -->
+            <path d="M 196 210 A 54 54 0 0 0 304 210" fill="none" stroke="#111111" stroke-width="2" pointer-events="none" />
+            <path d="M 196 210 A 54 54 0 0 1 304 210" fill="none" stroke="#111111" stroke-width="1.75" stroke-dasharray="6,5" pointer-events="none" />
+
+            <!-- 4. Free-Throw Line -->
+            <g id="hotspot-freethrow" class="court-hotspot" role="button" tabindex="0" aria-label="Free-Throw Line">
+              <rect class="hotspot-surface" x="178" y="199" width="144" height="22" rx="3" fill="transparent" stroke="transparent" stroke-width="2" />
+              <line x1="178" y1="210" x2="322" y2="210" stroke="#111111" stroke-width="3.5" pointer-events="none" />
+            </g>
+
+            <!-- 5. Baseline -->
+            <g id="hotspot-baseline" class="court-hotspot" role="button" tabindex="0" aria-label="Baseline">
+              <rect class="hotspot-surface" x="14" y="14" width="472" height="20" rx="3" fill="transparent" stroke="transparent" stroke-width="2" />
+              <line x1="24" y1="24" x2="476" y2="24" stroke="#111111" stroke-width="3.5" pointer-events="none" />
+            </g>
+
+            <!-- 6. Sidelines -->
+            <g id="hotspot-sidelines" class="court-hotspot" role="button" tabindex="0" aria-label="Sidelines">
+              <rect class="hotspot-surface" x="14" y="34" width="20" height="376" rx="3" fill="transparent" stroke="transparent" stroke-width="2" />
+              <rect class="hotspot-surface" x="466" y="34" width="20" height="376" rx="3" fill="transparent" stroke="transparent" stroke-width="2" />
+              <line x1="24" y1="24" x2="24" y2="406" stroke="#111111" stroke-width="3" pointer-events="none" />
+              <line x1="476" y1="24" x2="476" y2="406" stroke="#111111" stroke-width="3" pointer-events="none" />
+            </g>
+
+            <!-- 7. Hoop & Backboard -->
+            <g id="hotspot-hoop" class="court-hotspot" role="button" tabindex="0" aria-label="Hoop and Backboard">
+              <rect class="hotspot-surface" x="208" y="38" width="84" height="52" rx="4" fill="transparent" stroke="transparent" stroke-width="2" />
+              <line x1="214" y1="46" x2="286" y2="46" stroke="#111111" stroke-width="4" stroke-linecap="square" pointer-events="none" />
+              <circle cx="250" cy="68" r="14" fill="#ffffff" stroke="#111111" stroke-width="3.5" pointer-events="none" />
+            </g>
+
+            <!-- Half-Court Line at Bottom -->
+            <line x1="24" y1="406" x2="476" y2="406" stroke="#111111" stroke-width="2.5" pointer-events="none" />
+            <path d="M 196 406 A 54 54 0 0 1 304 406" fill="none" stroke="#111111" stroke-width="2" pointer-events="none" />
+
+            <!-- Bold Black Circular Shot Marker (Shown on Point-Value Rounds) -->
+            <g id="shot-marker" class="hidden" pointer-events="none">
+              <circle id="shot-halo" cx="250" cy="250" r="24" fill="none" stroke="#111111" stroke-width="2" stroke-dasharray="4,3" />
+              <circle id="shot-dot" cx="250" cy="250" r="15" fill="#111111" stroke="#ffffff" stroke-width="3" />
+              <text id="shot-text" x="250" y="254" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">SHOT</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Right: Dynamic Challenge Panel -->
+        <div id="challenge-panel"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ACTIVITY_ID = "2b";
+      const MAX_XP = 120;
+
+      // Initialize Shared Course Engine
+      window.BasketballCamp.init({
+        activityId: ACTIVITY_ID,
+        maxXP: MAX_XP
+      });
+
+      // --- Zone Definitions (for Map-Click Validation & Keyboard Buttons) ---
+      const zoneCatalog = [
+        { id: "hoop", hotspotId: "hotspot-hoop", label: "Hoop & Backboard" },
+        { id: "paint", hotspotId: "hotspot-paint", label: "The Paint (Key)" },
+        { id: "freethrow", hotspotId: "hotspot-freethrow", label: "Free-Throw Line" },
+        { id: "two", hotspotId: "hotspot-two", label: "Inside 3-Point Arc" },
+        { id: "three", hotspotId: "hotspot-three", label: "Beyond 3-Point Arc" },
+        { id: "baseline", hotspotId: "hotspot-baseline", label: "Baseline" },
+        { id: "sidelines", hotspotId: "hotspot-sidelines", label: "Sidelines" }
+      ];
+
+      // --- 6 Alternating Rounds (Map-Click <-> Point-Value) ---
+      const rounds = [
+        {
+          type: "map",
+          kicker: "Round 1 • Find the Zone",
+          prompt: "Click the Free-Throw Line where you shoot after getting fouled.",
+          targetZoneId: "freethrow",
+          explanation: "The Free-Throw Line sits at the top of the key, 15 feet from the backboard."
+        },
+        {
+          type: "points",
+          kicker: "Round 2 • Count the Points",
+          prompt: "A player shoots from the black circular marker inside the curved line. How many points is this shot worth?",
+          marker: { x: 132, y: 158 },
+          answer: "2 Points",
+          explanation: "Any basket made from inside the 3-point arc counts for 2 points."
+        },
+        {
+          type: "map",
+          kicker: "Round 3 • Find the Zone",
+          prompt: "Click The Paint (The Key)—the rectangle under the basket where offensive players have a 3-second limit.",
+          targetZoneId: "paint",
+          explanation: "The Paint is the rectangular lane right underneath the hoop."
+        },
+        {
+          type: "points",
+          kicker: "Round 4 • Count the Points",
+          prompt: "A player steps behind the big curved arc (at the black marker) and makes a long shot. How many points is this shot worth?",
+          marker: { x: 392, y: 318 },
+          answer: "3 Points",
+          explanation: "Shots taken with both feet behind the 3-point arc earn 3 points."
+        },
+        {
+          type: "map",
+          kicker: "Round 5 • Find the Zone",
+          prompt: "Click the Baseline—the boundary line behind the backboard where you pass the ball in after a score.",
+          targetZoneId: "baseline",
+          explanation: "The Baseline runs along the end of the court right behind the hoop."
+        },
+        {
+          type: "points",
+          kicker: "Round 6 • Count the Points",
+          prompt: "You got fouled while shooting and step up to the Free-Throw Line (at the black marker). How many points is EACH free throw worth?",
+          marker: { x: 250, y: 210 },
+          answer: "1 Point",
+          explanation: "Every made shot from the Free-Throw Line adds 1 point to your team's score."
+        }
+      ];
+
+      // --- DOM References ---
+      const roundCounter = document.getElementById("round-counter");
+      const scoreCounter = document.getElementById("score-counter");
+      const xpLabel = document.getElementById("xp-label");
+      const xpFill = document.getElementById("xp-fill");
+      const xpProgressbar = document.getElementById("xp-progressbar");
+      const courtWrapper = document.getElementById("court-wrapper");
+      const courtModeHint = document.getElementById("court-mode-hint");
+      const shotMarker = document.getElementById("shot-marker");
+      const shotHalo = document.getElementById("shot-halo");
+      const shotDot = document.getElementById("shot-dot");
+      const shotText = document.getElementById("shot-text");
+      const challengePanel = document.getElementById("challenge-panel");
+
+      // --- Quiz State ---
+      let currentRoundIndex = 0;
+      let score = 0;
+      let roundLocked = false;
+      const xpPerRound = 20;
+
+      function updateHeader() {
+        const xp = score * xpPerRound;
+        scoreCounter.textContent = `Score: ${score} / ${rounds.length}`;
+        xpLabel.textContent = `${xp} / ${MAX_XP} XP`;
+        xpFill.style.width = `${(xp / MAX_XP) * 100}%`;
+        xpProgressbar.setAttribute("aria-valuenow", String(xp));
+
+        if (xp > 0) {
+          window.BasketballCamp.setActivityXP(ACTIVITY_ID, xp, MAX_XP);
+        }
+      }
+
+      function resetCourtVisuals() {
+        zoneCatalog.forEach((z) => {
+          const el = document.getElementById(z.hotspotId);
+          if (el) {
+            el.classList.remove("is-target-correct", "is-target-wrong", "is-disabled");
+            el.setAttribute("tabindex", "0");
+          }
+        });
+        shotMarker.classList.add("hidden");
+      }
+
+      function setHotspotsEnabled(enabled) {
+        zoneCatalog.forEach((z) => {
+          const el = document.getElementById(z.hotspotId);
+          if (!el) return;
+          if (enabled) {
+            el.classList.remove("is-disabled");
+            el.setAttribute("tabindex", "0");
+          } else {
+            el.classList.add("is-disabled");
+            el.setAttribute("tabindex", "-1");
+          }
+        });
+      }
+
+      function handleMapSelection(selectedZoneId) {
+        const round = rounds[currentRoundIndex];
+        if (!round || round.type !== "map" || roundLocked) return;
+
+        roundLocked = true;
+        setHotspotsEnabled(false);
+
+        const isCorrect = selectedZoneId === round.targetZoneId;
+        const selectedZone = zoneCatalog.find((z) => z.id === selectedZoneId);
+        const targetZone = zoneCatalog.find((z) => z.id === round.targetZoneId);
+
+        // Highlight SVG court zones
+        const targetSvgEl = document.getElementById(targetZone.hotspotId);
+        if (targetSvgEl) targetSvgEl.classList.add("is-target-correct");
+
+        if (!isCorrect && selectedZone) {
+          const wrongSvgEl = document.getElementById(selectedZone.hotspotId);
+          if (wrongSvgEl) wrongSvgEl.classList.add("is-target-wrong");
+        }
+
+        // Update keyboard zone buttons
+        const zoneButtons = Array.from(challengePanel.querySelectorAll(".zone-choice-btn"));
+        zoneButtons.forEach((btn) => {
+          btn.disabled = true;
+          const zid = btn.dataset.zoneId;
+          const badge = btn.querySelector(".choice-badge");
+          if (zid === round.targetZoneId) {
+            btn.classList.add("is-correct");
+            badge.textContent = "✓";
+          } else if (zid === selectedZoneId && !isCorrect) {
+            btn.classList.add("is-wrong");
+            badge.textContent = "✕";
+          } else {
+            btn.classList.add("is-dimmed");
+          }
+        });
+
+        const feedbackBox = document.getElementById("round-feedback");
+        const isLast = currentRoundIndex === rounds.length - 1;
+
+        if (isCorrect) {
+          score++;
+          updateHeader();
+          window.BasketballCamp.playCorrect();
+
+          feedbackBox.className = "feedback-correct flex flex-wrap items-center justify-between gap-4";
+          feedbackBox.innerHTML = `
+            <div class="space-y-1 flex-1 min-w-[220px]">
+              <div class="text-sm font-bold uppercase tracking-wider text-[#15803d]">✓ Spot On — ${targetZone.label} (+20 XP)</div>
+              <p>${round.explanation}</p>
+            </div>
+            <button id="next-round-btn" type="button" class="btn-primary">
+              ${isLast ? "See Final Score →" : "Next Round →"}
+            </button>
+          `;
+          window.BasketballCamp.announce(`Correct! ${targetZone.label}. ${round.explanation}`);
+        } else {
+          window.BasketballCamp.playWrong();
+
+          feedbackBox.className = "feedback-wrong flex flex-wrap items-center justify-between gap-4";
+          feedbackBox.innerHTML = `
+            <div class="space-y-1 flex-1 min-w-[220px]">
+              <div class="text-sm font-bold uppercase tracking-wider text-[#b91c1c]">✕ You selected ${selectedZone.label} — Target: ${targetZone.label}</div>
+              <p>${round.explanation}</p>
+            </div>
+            <button id="next-round-btn" type="button" class="btn-primary">
+              ${isLast ? "See Final Score →" : "Next Round →"}
+            </button>
+          `;
+          window.BasketballCamp.announce(
+            `Incorrect. You selected ${selectedZone.label}. The target zone is ${targetZone.label}. ${round.explanation}`
+          );
+        }
+
+        document.getElementById("next-round-btn").addEventListener("click", () => {
+          window.BasketballCamp.playClick();
+          currentRoundIndex++;
+          renderRound();
+        });
+      }
+
+      function renderSummary() {
+        roundCounter.textContent = "Completed • 6 of 6";
+        updateHeader();
+        courtWrapper.classList.add("hidden");
+        challengePanel.style.gridColumn = "1 / -1";
+        window.BasketballCamp.playFanfare();
+
+        const totalXP = score * xpPerRound;
+        const accuracy = Math.round((score / rounds.length) * 100);
+
+        challengePanel.innerHTML = `
+          <div class="surface-muted space-y-5 text-center py-8 px-6">
+            <div class="inline-block px-3 py-1 text-xs font-bold uppercase tracking-wider bg-[#111111] text-white rounded-[4px]">
+              Module 2 Assessment Complete ✓
+            </div>
+
+            <div class="space-y-2 max-w-lg mx-auto">
+              <h2>Court Challenge Complete: ${score} / ${rounds.length}</h2>
+              <p class="text-[#4b5563]">
+                You earned <strong>${totalXP} / ${MAX_XP} XP</strong> (${accuracy}% accuracy) identifying basketball court zones and shot values.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-1">
+              <div class="bg-white border border-[#d4d4d8] rounded-[4px] p-3">
+                <div class="text-xs font-bold uppercase text-[#4b5563]">Score</div>
+                <div class="text-xl font-bold text-[#111111]">${score} / ${rounds.length}</div>
+              </div>
+              <div class="bg-white border border-[#d4d4d8] rounded-[4px] p-3">
+                <div class="text-xs font-bold uppercase text-[#4b5563]">Accuracy</div>
+                <div class="text-xl font-bold text-[#111111]">${accuracy}%</div>
+              </div>
+              <div class="bg-white border border-[#d4d4d8] rounded-[4px] p-3">
+                <div class="text-xs font-bold uppercase text-[#4b5563]">XP Earned</div>
+                <div class="text-xl font-bold text-[#111111]">${totalXP} XP</div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button id="restart-quiz-btn" type="button" class="btn-primary">
+                Play Assessment Again
+              </button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("restart-quiz-btn").addEventListener("click", () => {
+          window.BasketballCamp.playClick();
+          currentRoundIndex = 0;
+          score = 0;
+          courtWrapper.classList.remove("hidden");
+          challengePanel.style.gridColumn = "";
+          renderRound();
+          window.BasketballCamp.announce("Assessment restarted. Round 1 of 6.");
+        });
+
+        window.BasketballCamp.announce(
+          `Module 2 assessment complete! You scored ${score} out of ${rounds.length} and earned ${totalXP} XP.`
+        );
+      }
+
+      function renderRound() {
+        if (currentRoundIndex >= rounds.length) {
+          renderSummary();
+          return;
+        }
+
+        roundLocked = false;
+        resetCourtVisuals();
+        updateHeader();
+
+        const round = rounds[currentRoundIndex];
+        roundCounter.textContent = `Round ${currentRoundIndex + 1} of ${rounds.length}`;
+
+        if (round.type === "map") {
+          setHotspotsEnabled(true);
+          courtModeHint.textContent = "Click the matching zone on the court";
+
+          challengePanel.innerHTML = `
+            <div class="surface-muted space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="label-kicker">${round.kicker}</span>
+                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-white border border-[#d4d4d8] rounded-[4px] text-[#4b5563]">
+                  Map Click • +20 XP
+                </span>
+              </div>
+
+              <h2>${round.prompt}</h2>
+
+              <p class="text-sm text-[#4b5563]">
+                Click directly on the half-court diagram, or select a zone button below:
+              </p>
+
+              <div class="flex flex-wrap gap-2" role="group" aria-label="Select Court Zone">
+                ${zoneCatalog
+                  .map(
+                    (z) => `
+                  <button type="button" data-zone-id="${z.id}" class="btn-option zone-choice-btn text-sm py-2.5 px-3.5">
+                    <span>${z.label}</span>
+                    <span class="choice-badge font-bold" aria-hidden="true"></span>
+                  </button>
+                `
+                  )
+                  .join("")}
+              </div>
+
+              <div id="round-feedback" class="hidden"></div>
+            </div>
+          `;
+
+          challengePanel.querySelectorAll(".zone-choice-btn").forEach((btn) => {
+            btn.addEventListener("click", () => handleMapSelection(btn.dataset.zoneId));
+          });
+
+          window.BasketballCamp.announce(`${round.kicker}. ${round.prompt}`);
+        } else {
+          // Point-Value Round
+          setHotspotsEnabled(false);
+          courtModeHint.textContent = "Look at the black shot marker on the court";
+
+          shotMarker.classList.remove("hidden");
+          shotHalo.setAttribute("cx", String(round.marker.x));
+          shotHalo.setAttribute("cy", String(round.marker.y));
+          shotDot.setAttribute("cx", String(round.marker.x));
+          shotDot.setAttribute("cy", String(round.marker.y));
+          shotText.setAttribute("x", String(round.marker.x));
+          shotText.setAttribute("y", String(round.marker.y + 4));
+
+          const pointOptions = ["1 Point", "2 Points", "3 Points"];
+
+          challengePanel.innerHTML = `
+            <div class="surface-muted space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="label-kicker">${round.kicker}</span>
+                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-white border border-[#d4d4d8] rounded-[4px] text-[#4b5563]">
+                  Shot Value • +20 XP
+                </span>
+              </div>
+
+              <h2>${round.prompt}</h2>
+
+              <div class="grid grid-cols-1 gap-3" role="group" aria-label="Shot Point Value Options">
+                ${pointOptions
+                  .map(
+                    (opt, idx) => `
+                  <button type="button" data-key="${idx + 1}" data-points="${opt}" class="btn-option pts-choice-btn justify-between">
+                    <span><strong class="text-xs font-bold uppercase text-[#4b5563] mr-2">${idx + 1}.</strong>${opt}</span>
+                    <span class="choice-badge text-xs font-bold uppercase tracking-wider" aria-hidden="true"></span>
+                  </button>
+                `
+                  )
+                  .join("")}
+              </div>
+
+              <div id="round-feedback" class="hidden"></div>
+            </div>
+          `;
+
+          const ptsButtons = Array.from(challengePanel.querySelectorAll(".pts-choice-btn"));
+          const feedbackBox = document.getElementById("round-feedback");
+
+          ptsButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+              if (roundLocked) return;
+              roundLocked = true;
+
+              const chosen = btn.dataset.points;
+              const isCorrect = chosen === round.answer;
+
+              ptsButtons.forEach((b) => {
+                b.disabled = true;
+                const val = b.dataset.points;
+                const badge = b.querySelector(".choice-badge");
+                if (val === round.answer) {
+                  b.classList.add("is-correct");
+                  badge.textContent = "✓ Right";
+                } else if (val === chosen && !isCorrect) {
+                  b.classList.add("is-wrong");
+                  badge.textContent = "✕ Yours";
+                } else {
+                  b.classList.add("is-dimmed");
+                }
+              });
+
+              const isLast = currentRoundIndex === rounds.length - 1;
+
+              if (isCorrect) {
+                score++;
+                updateHeader();
+                window.BasketballCamp.playCorrect();
+
+                feedbackBox.className = "feedback-correct flex flex-wrap items-center justify-between gap-4";
+                feedbackBox.innerHTML = `
+                  <div class="space-y-1 flex-1 min-w-[220px]">
+                    <div class="text-sm font-bold uppercase tracking-wider text-[#15803d]">✓ Correct — ${round.answer} (+20 XP)</div>
+                    <p>${round.explanation}</p>
+                  </div>
+                  <button id="next-round-btn" type="button" class="btn-primary">
+                    ${isLast ? "See Final Score →" : "Next Round →"}
+                  </button>
+                `;
+                window.BasketballCamp.announce(`Correct! ${round.answer}. ${round.explanation}`);
+              } else {
+                window.BasketballCamp.playWrong();
+
+                feedbackBox.className = "feedback-wrong flex flex-wrap items-center justify-between gap-4";
+                feedbackBox.innerHTML = `
+                  <div class="space-y-1 flex-1 min-w-[220px]">
+                    <div class="text-sm font-bold uppercase tracking-wider text-[#b91c1c]">✕ Not Quite — Right Answer: ${round.answer}</div>
+                    <p>${round.explanation}</p>
+                  </div>
+                  <button id="next-round-btn" type="button" class="btn-primary">
+                    ${isLast ? "See Final Score →" : "Next Round →"}
+                  </button>
+                `;
+                window.BasketballCamp.announce(`Incorrect. The right answer is ${round.answer}. ${round.explanation}`);
+              }
+
+              document.getElementById("next-round-btn").addEventListener("click", () => {
+                window.BasketballCamp.playClick();
+                currentRoundIndex++;
+                renderRound();
+              });
+            });
+          });
+
+          window.BasketballCamp.announce(`${round.kicker}. ${round.prompt}`);
+        }
+      }
+
+      // --- Attach SVG Hotspot Event Listeners Once ---
+      zoneCatalog.forEach((zone) => {
+        const hotspotEl = document.getElementById(zone.hotspotId);
+        if (!hotspotEl) return;
+
+        hotspotEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          handleMapSelection(zone.id);
+        });
+
+        hotspotEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            handleMapSelection(zone.id);
+          }
+        });
+      });
+
+      // Start Round 1
+      renderRound();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 3 Check: The 3-Move Scoring Drive</title>
+  <script src="../tailwind-cdn/js/tailwind.cdn.min.js"></script>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <!-- Screen-Reader Live Region -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="app-shell space-y-5">
+    <!-- Unified Top Header: Navigation, Status, Title & Directions -->
+    <header class="card-panel space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="top-nav-group flex flex-wrap items-center gap-2.5">
+          <span class="label-kicker">Module 3 • Asset 3B</span>
+          <span id="move-counter" class="text-xs sm:text-sm font-bold px-2.5 py-1 border-[1.5px] border-[#111111] rounded-[4px] bg-[#f5f5f7]">
+            Move 1 of 6
+          </span>
+          <span id="game-score-badge" class="text-xs sm:text-sm font-bold px-2.5 py-1 border-[1.5px] border-[#d4d4d8] rounded-[4px] bg-white">
+            Drive Points: 0 PTS
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2" aria-label="Experience Points Progress">
+            <span id="xp-label" class="text-xs sm:text-sm font-bold tracking-tight">0 / 120 XP</span>
+            <div id="xp-progressbar" class="xp-track" role="progressbar" aria-label="XP Earned" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0">
+              <div id="xp-fill" class="xp-fill"></div>
+            </div>
+          </div>
+
+          <button id="sound-toggle" type="button" class="btn-sound" aria-pressed="true">
+            Sound: On
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1 pt-2.5 border-t border-[#d4d4d8]">
+        <h1 id="drive-title">Module 3 Check: The 3-Move Scoring Drive</h1>
+        <p class="header-directions">
+          Lead your team down the court across <strong>two 3-move scoring drives</strong> (keys <strong>1–4</strong>). Make smart passes, reads, and shots to earn <strong>+20 XP</strong> per move!
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Scoring Drive Assessment Card -->
+    <section class="card-panel space-y-5" aria-labelledby="drive-title">
+      <!-- 2-Drive Sequence Tracker Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-label="Scoring Drives Overview">
+        <div id="drive-1-card" class="p-3.5 rounded-[4px] border-[1.5px] border-[#111111] bg-[#f5f5f7] flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1d4ed8]">Drive 1 • Give &amp; Go</span>
+            <div class="text-sm font-bold text-[#111111]">Moves 1–3: Wing Entry to Layup</div>
+          </div>
+          <span id="drive-1-status" class="text-xs font-bold uppercase px-2.5 py-1 rounded-[4px] bg-white border border-[#111111]">
+            In Progress
+          </span>
+        </div>
+
+        <div id="drive-2-card" class="p-3.5 rounded-[4px] border-[1.5px] border-[#d4d4d8] bg-white flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#4b5563]">Drive 2 • Pick, Drive &amp; Kick</span>
+            <div class="text-sm font-bold text-[#111111]">Moves 4–6: Screen to Corner 3</div>
+          </div>
+          <span id="drive-2-status" class="text-xs font-bold uppercase px-2.5 py-1 rounded-[4px] bg-[#f5f5f7] border border-[#d4d4d8] text-[#4b5563]">
+            Up Next
+          </span>
+        </div>
+      </div>
+
+      <!-- Dynamic Move Stage -->
+      <div id="drive-stage"></div>
+    </section>
+  </main>
+
+  <script src="../script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ACTIVITY_ID = "3b";
+      const MAX_XP = 120;
+
+      // Initialize Shared Course Engine
+      window.BasketballCamp.init({
+        activityId: ACTIVITY_ID,
+        maxXP: MAX_XP
+      });
+
+      // --- 6 Sequential Moves Across 2 Scoring Drives (Pale Hardwood Floors) ---
+      const driveMoves = [
+        // DRIVE 1: GIVE & GO (Moves 1–3)
+        {
+          drive: 1,
+          moveNum: 1,
+          label: "Drive 1 • Move 1 of 3 (Start the Play)",
+          prompt: "You dribble across half-court and Defender X1 rushes up to trap you. Teammate #2 is open on the wing. What is your first move?",
+          pointsAwarded: 0,
+          diagramSvg: `
+            <svg viewBox="0 0 540 130" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Court diagram showing you guarded tightly by X1 while Teammate 2 is open on the wing">
+              <rect x="8" y="8" width="524" height="114" fill="#fef3c7" />
+              <circle cx="115" cy="72" r="17" fill="#2563eb" />
+              <text x="115" y="76" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">YOU</text>
+              <circle cx="137" cy="64" r="7" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <line x1="154" y1="58" x2="178" y2="82" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="178" y1="58" x2="154" y2="82" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <text x="166" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">TRAPS</text>
+              <line x1="150" y1="52" x2="295" y2="36" stroke="#2563eb" stroke-width="3" stroke-dasharray="6,4" />
+              <circle cx="322" cy="34" r="16" fill="#2563eb" />
+              <text x="322" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#2</text>
+              <text x="385" y="38" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8">OPEN WING</text>
+              <circle cx="485" cy="65" r="11" fill="#ffffff" stroke="#111111" stroke-width="3" />
+              <text x="485" y="94" text-anchor="middle" font-size="10" font-weight="800" fill="#111111">HOOP</text>
+            </svg>
+          `,
+          options: [
+            "Pass to open Teammate #2 on the wing",
+            "Pick up your dribble and stand still",
+            "Dribble straight into Defender X1",
+            "Shoot a wild shot from half-court"
+          ],
+          answer: "Pass to open Teammate #2 on the wing",
+          explanation: "Passing to an open teammate beats the trap and starts a classic Give & Go play!"
+        },
+        {
+          drive: 1,
+          moveNum: 2,
+          label: "Drive 1 • Move 2 of 3 (Off-Ball Movement)",
+          prompt: "You just passed to Teammate #2, and Defender X1 turns their head to watch the ball. What is your second move?",
+          pointsAwarded: 0,
+          diagramSvg: `
+            <svg viewBox="0 0 540 130" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Court diagram showing Teammate 2 holding the ball while Defender X1 looks away from you">
+              <rect x="8" y="8" width="524" height="114" fill="#fef3c7" />
+              <circle cx="145" cy="78" r="17" fill="#2563eb" />
+              <text x="145" y="82" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">YOU</text>
+              <line x1="188" y1="54" x2="212" y2="78" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="212" y1="54" x2="188" y2="78" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <text x="200" y="98" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">HEAD TURNED</text>
+              <circle cx="315" cy="34" r="16" fill="#2563eb" />
+              <text x="315" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#2</text>
+              <circle cx="336" cy="28" r="7" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <line x1="170" y1="82" x2="415" y2="72" stroke="#2563eb" stroke-width="4" />
+              <polygon points="430,71 412,62 413,81" fill="#2563eb" />
+              <circle cx="485" cy="65" r="11" fill="#ffffff" stroke="#111111" stroke-width="3" />
+              <text x="485" y="94" text-anchor="middle" font-size="10" font-weight="800" fill="#111111">HOOP</text>
+            </svg>
+          `,
+          options: [
+            "Cut hard into the open Paint toward the hoop",
+            "Stand still behind Defender X1",
+            "Step out of bounds along the sideline",
+            "Run backward toward your own hoop"
+          ],
+          answer: "Cut hard into the open Paint toward the hoop",
+          explanation: "That's the 'Go' in Give & Go! Cutting hard when your defender looks away opens an easy path to the rim."
+        },
+        {
+          drive: 1,
+          moveNum: 3,
+          label: "Drive 1 • Move 3 of 3 (Finish the Drive)",
+          prompt: "Teammate #2 hits you with a crisp return pass right next to the basket! How do you finish the drive legally?",
+          pointsAwarded: 2,
+          diagramSvg: `
+            <svg viewBox="0 0 540 130" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Court diagram showing you catching the return pass right next to the hoop for a layup">
+              <rect x="8" y="8" width="524" height="114" fill="#fef3c7" />
+              <circle cx="315" cy="34" r="16" fill="#2563eb" />
+              <text x="315" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#2</text>
+              <line x1="334" y1="40" x2="410" y2="62" stroke="#2563eb" stroke-width="3" stroke-dasharray="6,4" />
+              <circle cx="432" cy="66" r="17" fill="#2563eb" />
+              <text x="432" y="70" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">YOU</text>
+              <circle cx="454" cy="58" r="7" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <circle cx="490" cy="65" r="12" fill="#ffffff" stroke="#15803d" stroke-width="3.5" />
+              <text x="490" y="96" text-anchor="middle" font-size="10" font-weight="800" fill="#15803d">LAYUP (+2)</text>
+            </svg>
+          `,
+          options: [
+            "Shoot a soft layup off the backboard (+2 PTS)",
+            "Take 4 steps without dribbling first",
+            "Dribble with both hands at the same time",
+            "Stand in the Paint for 5 seconds"
+          ],
+          answer: "Shoot a soft layup off the backboard (+2 PTS)",
+          explanation: "Swish! Using the backboard on a close layup scores 2 points and completes Drive 1!"
+        },
+
+        // DRIVE 2: PICK & ROLL -> DRIVE & KICK (Moves 4–6)
+        {
+          drive: 2,
+          moveNum: 4,
+          label: "Drive 2 • Move 1 of 3 (Use the Screen)",
+          prompt: "On your next possession, Teammate #3 plants their feet beside your defender to set a solid screen. How do you use the pick?",
+          pointsAwarded: 0,
+          diagramSvg: `
+            <svg viewBox="0 0 540 130" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Court diagram showing Teammate 3 setting a solid screen to block Defender X1">
+              <rect x="8" y="8" width="524" height="114" fill="#fef3c7" />
+              <circle cx="135" cy="70" r="17" fill="#2563eb" />
+              <text x="135" y="74" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">YOU</text>
+              <circle cx="157" cy="62" r="7" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <circle cx="215" cy="48" r="16" fill="#2563eb" />
+              <text x="215" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#3</text>
+              <line x1="236" y1="32" x2="236" y2="66" stroke="#111111" stroke-width="4" />
+              <line x1="246" y1="56" x2="270" y2="80" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="270" y1="56" x2="246" y2="80" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M 155 60 Q 190 20 265 26" fill="none" stroke="#2563eb" stroke-width="4" />
+              <polygon points="280,27 263,18 262,34" fill="#2563eb" />
+              <text x="355" y="32" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8">DRIBBLE TIGHT OFF SCREEN</text>
+            </svg>
+          `,
+          options: [
+            "Dribble shoulder-to-shoulder off Teammate #3 into the lane",
+            "Dribble far away from the screen into the corner",
+            "Push Defender X1 with your off-arm",
+            "Stop dribbling and hold the ball at half-court"
+          ],
+          answer: "Dribble shoulder-to-shoulder off Teammate #3 into the lane",
+          explanation: "Dribbling tight off the screen rubs your defender onto Teammate #3 and opens a driving lane!"
+        },
+        {
+          drive: 2,
+          moveNum: 5,
+          label: "Drive 2 • Move 2 of 3 (Read Help Defense)",
+          prompt: "You drive into the Paint and Defender X2 leaves Teammate #2 wide open behind the 3-point arc to block your path. What is the smart play?",
+          pointsAwarded: 0,
+          diagramSvg: `
+            <svg viewBox="0 0 540 130" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Court diagram showing Defender X2 leaving Teammate 2 wide open behind the 3-point arc">
+              <rect x="8" y="8" width="524" height="114" fill="#fef3c7" />
+              <circle cx="290" cy="65" r="17" fill="#2563eb" />
+              <text x="290" y="69" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">YOU</text>
+              <circle cx="312" cy="57" r="7" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <line x1="345" y1="53" x2="369" y2="77" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="369" y1="53" x2="345" y2="77" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <text x="357" y="96" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">HELPS</text>
+              <line x1="315" y1="74" x2="412" y2="98" stroke="#2563eb" stroke-width="3" stroke-dasharray="6,4" />
+              <circle cx="442" cy="102" r="16" fill="#2563eb" />
+              <text x="442" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#2</text>
+              <text x="442" y="76" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">OPEN 3-PT ARC</text>
+            </svg>
+          `,
+          options: [
+            "Kick-out pass to wide-open Teammate #2 behind the arc",
+            "Force a contested shot over two defenders",
+            "Keep dribbling in circles inside the Paint",
+            "Throw the ball out of bounds"
+          ],
+          answer: "Kick-out pass to wide-open Teammate #2 behind the arc",
+          explanation: "Drive & Kick! Drawing help defense and passing to an open shooter behind the arc creates the best shot in basketball."
+        },
+        {
+          drive: 2,
+          moveNum: 6,
+          label: "Drive 2 • Move 3 of 3 (Score & Instant Switch)",
+          prompt: "Teammate #2 catches your kick-out pass with both feet behind the 3-point arc and swishes the shot! How many points is it, and what is your immediate job?",
+          pointsAwarded: 3,
+          diagramSvg: `
+            <svg viewBox="0 0 540 130" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Court diagram showing Teammate 2 swishing a 3-pointer from behind the arc">
+              <rect x="8" y="8" width="524" height="114" fill="#fef3c7" />
+              <path d="M 385 16 A 95 95 0 0 0 385 114" fill="none" stroke="#111111" stroke-width="2" />
+              <circle cx="345" cy="96" r="16" fill="#2563eb" />
+              <text x="345" y="100" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#2</text>
+              <path d="M 360 85 Q 425 45 478 62" fill="none" stroke="#15803d" stroke-width="3" stroke-dasharray="6,4" />
+              <circle cx="490" cy="65" r="12" fill="#ffffff" stroke="#15803d" stroke-width="3.5" />
+              <circle cx="490" cy="65" r="5" fill="#f97316" />
+              <text x="485" y="98" text-anchor="middle" font-size="10" font-weight="800" fill="#15803d">SWISH! +3</text>
+              <line x1="245" y1="65" x2="95" y2="65" stroke="#dc2626" stroke-width="4" />
+              <polygon points="80,65 98,55 98,75" fill="#dc2626" />
+              <text x="170" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b91c1c">← HUSTLE BACK ON DEFENSE</text>
+            </svg>
+          `,
+          options: [
+            "3 Points — hustle back immediately on Defense!",
+            "2 Points — stay under their hoop to celebrate",
+            "1 Point — line up at the Free-Throw Line",
+            "3 Points — take the ball out of bounds yourself"
+          ],
+          answer: "3 Points — hustle back immediately on Defense!",
+          explanation: "Swish! Shots behind the arc count for 3 points, and the second the ball goes through the net, the other team gets the ball so your team flips to Defense!"
+        }
+      ];
+
+      // --- DOM References ---
+      const moveCounter = document.getElementById("move-counter");
+      const gameScoreBadge = document.getElementById("game-score-badge");
+      const xpLabel = document.getElementById("xp-label");
+      const xpFill = document.getElementById("xp-fill");
+      const xpProgressbar = document.getElementById("xp-progressbar");
+      const driveStage = document.getElementById("drive-stage");
+
+      const drive1Card = document.getElementById("drive-1-card");
+      const drive1Status = document.getElementById("drive-1-status");
+      const drive2Card = document.getElementById("drive-2-card");
+      const drive2Status = document.getElementById("drive-2-status");
+
+      // --- Assessment State ---
+      let currentIndex = 0;
+      let correctMoves = 0;
+      let drivePoints = 0;
+      const xpPerMove = 20;
+
+      function updateStatusHeader() {
+        const xp = correctMoves * xpPerMove;
+        xpLabel.textContent = `${xp} / ${MAX_XP} XP`;
+        xpFill.style.width = `${(xp / MAX_XP) * 100}%`;
+        xpProgressbar.setAttribute("aria-valuenow", String(xp));
+        gameScoreBadge.textContent = `Drive Points: ${drivePoints} PTS`;
+
+        if (xp > 0) {
+          window.BasketballCamp.setActivityXP(ACTIVITY_ID, xp, MAX_XP);
+        }
+
+        // Update Drive 1 & Drive 2 tracker cards
+        if (currentIndex < 3) {
+          drive1Card.className =
+            "p-3.5 rounded-[4px] border-[1.5px] border-[#111111] bg-[#f5f5f7] flex items-center justify-between gap-2";
+          drive1Status.textContent = "In Progress";
+          drive1Status.className =
+            "text-xs font-bold uppercase px-2.5 py-1 rounded-[4px] bg-white border border-[#111111] text-[#111111]";
+
+          drive2Card.className =
+            "p-3.5 rounded-[4px] border-[1.5px] border-[#d4d4d8] bg-white flex items-center justify-between gap-2";
+          drive2Status.textContent = "Up Next";
+          drive2Status.className =
+            "text-xs font-bold uppercase px-2.5 py-1 rounded-[4px] bg-[#f5f5f7] border border-[#d4d4d8] text-[#4b5563]";
+        } else if (currentIndex < 6) {
+          drive1Card.className =
+            "p-3.5 rounded-[4px] border-[1.5px] border-[#15803d] bg-[#f0fdf4] flex items-center justify-between gap-2";
+          drive1Status.textContent = "Complete ✓";
+          drive1Status.className =
+            "text-xs font-bold uppercase px-2.5 py-1 rounded-[4px] bg-white border border-[#15803d] text-[#15803d]";
+
+          drive2Card.className =
+            "p-3.5 rounded-[4px] border-[1.5px] border-[#111111] bg-[#f5f5f7] flex items-center justify-between gap-2";
+          drive2Status.textContent = "In Progress";
+          drive2Status.className =
+            "text-xs font-bold uppercase px-2.5 py-1 rounded-[4px] bg-white border border-[#111111] text-[#111111]";
+        } else {
+          drive1Card.className =
+            "p-3.5 rounded-[4px] border-[1.5px] border-[#15803d] bg-[#f0fdf4] flex items-center justify-between gap-2";
+          drive1Status.textContent = "Complete ✓";
+          drive1Status.className =
+            "text-xs font-bold uppercase px-2.5 py-1 rounded-[4px] bg-white border border-[#15803d] text-[#15803d]";
+
+          drive2Card.className =
+            "p-3.5 rounded-[4px] border-[1.5px] border-[#15803d] bg-[#f0fdf4] flex items-center justify-between gap-2";
+          drive2Status.textContent = "Complete ✓";
+          drive2Status.className =
+            "text-xs font-bold uppercase px-2.5 py-1 rounded-[4px] bg-white border border-[#15803d] text-[#15803d]";
+        }
+      }
+
+      function renderSummary() {
+        moveCounter.textContent = "Completed • 6 of 6";
+        updateStatusHeader();
+        window.BasketballCamp.playFanfare();
+
+        const totalXP = correctMoves * xpPerMove;
+
+        driveStage.innerHTML = `
+          <div class="surface-muted space-y-5 text-center py-8 px-6">
+            <div class="inline-block px-3 py-1 text-xs font-bold uppercase tracking-wider bg-[#111111] text-white rounded-[4px]">
+              Module 3 Assessment Complete ✓
+            </div>
+
+            <div class="space-y-2 max-w-lg mx-auto">
+              <h2>Scoring Drives Complete: ${correctMoves} / ${driveMoves.length} Moves</h2>
+              <p class="text-[#4b5563]">
+                Your team scored <strong>${drivePoints} PTS</strong> across both drives and earned <strong>${totalXP} / ${MAX_XP} XP</strong>!
+              </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-1">
+              <div class="bg-white border border-[#d4d4d8] rounded-[4px] p-3">
+                <div class="text-xs font-bold uppercase text-[#4b5563]">Smart Moves</div>
+                <div class="text-xl font-bold text-[#111111]">${correctMoves} / ${driveMoves.length}</div>
+              </div>
+              <div class="bg-white border border-[#d4d4d8] rounded-[4px] p-3">
+                <div class="text-xs font-bold uppercase text-[#4b5563]">Drive Score</div>
+                <div class="text-xl font-bold text-[#111111]">${drivePoints} PTS</div>
+              </div>
+              <div class="bg-white border border-[#d4d4d8] rounded-[4px] p-3">
+                <div class="text-xs font-bold uppercase text-[#4b5563]">XP Earned</div>
+                <div class="text-xl font-bold text-[#111111]">${totalXP} XP</div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button id="replay-drive-btn" type="button" class="btn-primary">
+                Run the Drives Again
+              </button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("replay-drive-btn").addEventListener("click", () => {
+          window.BasketballCamp.playClick();
+          currentIndex = 0;
+          correctMoves = 0;
+          drivePoints = 0;
+          renderMove();
+          window.BasketballCamp.announce("Scoring drive assessment restarted. Drive 1, Move 1 of 6.");
+        });
+
+        window.BasketballCamp.announce(
+          `Module 3 assessment complete! You made ${correctMoves} out of ${driveMoves.length} right moves, scored ${drivePoints} points, and earned ${totalXP} XP.`
+        );
+      }
+
+      function renderMove() {
+        if (currentIndex >= driveMoves.length) {
+          renderSummary();
+          return;
+        }
+
+        const item = driveMoves[currentIndex];
+        moveCounter.textContent = `Move ${currentIndex + 1} of ${driveMoves.length}`;
+        updateStatusHeader();
+
+        driveStage.innerHTML = `
+          <div class="surface-muted space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="label-kicker">${item.label}</span>
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-white border border-[#d4d4d8] rounded-[4px] text-[#4b5563]">
+                +20 XP
+              </span>
+            </div>
+
+            ${item.diagramSvg}
+
+            <h2>${item.prompt}</h2>
+
+            <!-- 2x2 Move Options Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label="Next Basketball Move Options">
+              ${item.options
+                .map(
+                  (opt, idx) => `
+                <button type="button" data-key="${idx + 1}" data-option="${opt}" class="btn-choice">
+                  <span><strong class="text-xs font-bold uppercase text-[#4b5563] mr-2">${idx + 1}.</strong>${opt}</span>
+                  <span class="choice-badge text-xs font-bold uppercase tracking-wider" aria-hidden="true"></span>
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+
+            <!-- Feedback Region -->
+            <div id="move-feedback" class="hidden"></div>
+          </div>
+        `;
+
+        const choiceButtons = Array.from(driveStage.querySelectorAll(".btn-choice"));
+        const feedbackPanel = document.getElementById("move-feedback");
+
+        choiceButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const selected = btn.dataset.option;
+            const isCorrect = selected === item.answer;
+
+            choiceButtons.forEach((b) => {
+              b.disabled = true;
+              const optText = b.dataset.option;
+              const badge = b.querySelector(".choice-badge");
+
+              if (optText === item.answer) {
+                b.classList.add("is-correct");
+                badge.textContent = "✓ Best Play";
+              } else if (optText === selected && !isCorrect) {
+                b.classList.add("is-wrong");
+                badge.textContent = "✕ Your Play";
+              } else {
+                b.classList.add("is-dimmed");
+              }
+            });
+
+            const isLastMove = currentIndex === driveMoves.length - 1;
+            const isEndOfDrive1 = currentIndex === 2;
+            const nextBtnText = isLastMove
+              ? "See Final Score →"
+              : isEndOfDrive1
+              ? "Start Drive 2 →"
+              : "Next Move →";
+
+            if (isCorrect) {
+              correctMoves++;
+              drivePoints += item.pointsAwarded;
+              window.BasketballCamp.playCorrect();
+              updateStatusHeader();
+
+              const ptsTag = item.pointsAwarded > 0 ? ` • +${item.pointsAwarded} PTS!` : "";
+              feedbackPanel.className = "feedback-correct flex flex-wrap items-center justify-between gap-4";
+              feedbackPanel.innerHTML = `
+                <div class="space-y-1 flex-1 min-w-[220px]">
+                  <div class="text-sm font-bold uppercase tracking-wider text-[#15803d]">✓ Great Read (+20 XP${ptsTag})</div>
+                  <p>${item.explanation}</p>
+                </div>
+                <button id="next-move-btn" type="button" class="btn-primary">
+                  ${nextBtnText}
+                </button>
+              `;
+              window.BasketballCamp.announce(`Great read! ${item.explanation}`);
+            } else {
+              window.BasketballCamp.playWrong();
+              updateStatusHeader();
+
+              feedbackPanel.className = "feedback-wrong flex flex-wrap items-center justify-between gap-4";
+              feedbackPanel.innerHTML = `
+                <div class="space-y-1 flex-1 min-w-[220px]">
+                  <div class="text-sm font-bold uppercase tracking-wider text-[#b91c1c]">✕ Turnover — Best Play: ${item.answer}</div>
+                  <p>${item.explanation}</p>
+                </div>
+                <button id="next-move-btn" type="button" class="btn-primary">
+                  ${nextBtnText}
+                </button>
+              `;
+              window.BasketballCamp.announce(
+                `Not quite. The best play is ${item.answer}. ${item.explanation}`
+              );
+            }
+
+            document.getElementById("next-move-btn").addEventListener("click", () => {
+              window.BasketballCamp.playClick();
+              currentIndex++;
+              renderMove();
+            });
+          });
+        });
+
+        window.BasketballCamp.announce(`${item.label}. ${item.prompt}`);
+      }
+
+      // Start Move 1
+      renderMove();
+    });
+  </script>
+</body>
+</html>

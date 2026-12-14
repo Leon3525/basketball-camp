@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offense vs. Defense: The Instant Switch</title>
+  <script src="../tailwind-cdn/js/tailwind.cdn.min.js"></script>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <!-- Screen-Reader Live Region -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="app-shell space-y-5">
+    <!-- Unified Top Header: Navigation, Status, Title & Directions -->
+    <header class="card-panel space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="top-nav-group flex flex-wrap items-center gap-2.5">
+          <span class="label-kicker">Module 1 • Asset 1A</span>
+          <span id="mastery-tag" class="hidden text-xs font-bold uppercase tracking-wider px-2.5 py-1 border border-[#111111] rounded-[4px] bg-[#f5f5f7]">
+            Completed
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2" aria-label="Experience Points Progress">
+            <span id="xp-label" class="text-xs sm:text-sm font-bold tracking-tight">0 / 20 XP</span>
+            <div class="xp-track" role="progressbar" aria-label="XP Earned" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="xp-progressbar">
+              <div id="xp-fill" class="xp-fill"></div>
+            </div>
+          </div>
+
+          <button id="sound-toggle" type="button" class="btn-sound" aria-pressed="true">
+            Sound: On
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1 pt-2.5 border-t border-[#d4d4d8]">
+        <h1 id="module-title">Offense vs. Defense: The Instant Switch</h1>
+        <p class="header-directions">
+          In basketball, your job flips the <strong>exact second</strong> the ball changes teams. Use the switches to see how your team moves.
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Interactive Module Card -->
+    <section class="card-panel" aria-labelledby="module-title">
+      <!-- Responsive Side-by-Side Split: Wide Court Left + Controls Right -->
+      <div class="court-split">
+        <!-- Left: Coach's Chalkboard SVG Full-Court Diagram -->
+        <div class="surface-muted p-3 sm:p-5 space-y-3 sticky-court">
+          <!-- Legend Row -->
+          <div class="flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-[#111111] px-1">
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="inline-flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                  <circle cx="9" cy="9" r="7" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5" />
+                </svg>
+                Your Team (O)
+              </span>
+              <span class="inline-flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                  <line x1="3.5" y1="3.5" x2="14.5" y2="14.5" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" />
+                  <line x1="14.5" y1="3.5" x2="3.5" y2="14.5" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" />
+                </svg>
+                Opponents (X)
+              </span>
+              <span class="inline-flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                  <circle cx="9" cy="9" r="6" fill="#f97316" stroke="#111111" stroke-width="2" />
+                </svg>
+                Basketball
+              </span>
+            </div>
+            <span id="court-mode-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-white border-[1.5px] border-[#2563eb] text-[#1d4ed8] rounded-[4px]">
+              Mode: Offense
+            </span>
+          </div>
+
+          <!-- Full-Court SVG (Pale Hardwood Floor) -->
+          <svg id="court-svg" viewBox="0 0 760 280" class="w-full h-auto block bg-white border-[1.5px] border-[#111111] rounded-[4px]" role="img" aria-label="Full basketball court showing blue circles for your team, red X's for opponents, 3-point lines on both ends, and movement direction">
+            <!-- Outer Court Floor (Pale Hardwood) -->
+            <rect x="16" y="16" width="728" height="248" fill="#fef3c7" stroke="#111111" stroke-width="2.5" />
+
+            <!-- Center Court Line & Circle -->
+            <line x1="380" y1="16" x2="380" y2="264" stroke="#111111" stroke-width="2" />
+            <circle cx="380" cy="140" r="36" fill="none" stroke="#111111" stroke-width="2" />
+            <circle cx="380" cy="140" r="4" fill="#111111" />
+
+            <!-- Left 3-Point Line (OUR HOOP) -->
+            <path d="M 16 38 L 76 38 A 115 104 0 0 1 76 242 L 16 242" fill="none" stroke="#111111" stroke-width="2" />
+
+            <!-- Left Key / Paint (OUR HOOP) -->
+            <rect x="16" y="84" width="116" height="112" fill="#ffffff" stroke="#111111" stroke-width="2" />
+            <path d="M 132 104 A 36 36 0 0 1 132 176" fill="none" stroke="#111111" stroke-width="2" />
+            <!-- Left Backboard & Rim -->
+            <line x1="34" y1="114" x2="34" y2="166" stroke="#111111" stroke-width="3.5" />
+            <circle cx="46" cy="140" r="9" fill="#ffffff" stroke="#111111" stroke-width="3" />
+            <text x="74" y="68" text-anchor="middle" font-size="12.5" font-weight="800" letter-spacing="0.06em" fill="#111111">OUR HOOP</text>
+
+            <!-- Right 3-Point Line (THEIR HOOP) -->
+            <path d="M 744 38 L 684 38 A 115 104 0 0 0 684 242 L 744 242" fill="none" stroke="#111111" stroke-width="2" />
+
+            <!-- Right Key / Paint (THEIR HOOP) -->
+            <rect x="628" y="84" width="116" height="112" fill="#ffffff" stroke="#111111" stroke-width="2" />
+            <path d="M 628 104 A 36 36 0 0 0 628 176" fill="none" stroke="#111111" stroke-width="2" />
+            <!-- Right Backboard & Rim -->
+            <line x1="726" y1="114" x2="726" y2="166" stroke="#111111" stroke-width="3.5" />
+            <circle cx="714" cy="140" r="9" fill="#ffffff" stroke="#111111" stroke-width="3" />
+            <text x="686" y="68" text-anchor="middle" font-size="12.5" font-weight="800" letter-spacing="0.06em" fill="#111111">THEIR HOOP</text>
+
+            <!-- Bold Directional Arrow Group -->
+            <g id="direction-arrow">
+              <line x1="210" y1="228" x2="536" y2="228" stroke="#2563eb" stroke-width="5" stroke-linecap="square" />
+              <polygon points="554,228 532,216 532,240" fill="#2563eb" />
+              <rect x="276" y="214" width="208" height="24" rx="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.75" />
+              <text x="380" y="230" text-anchor="middle" font-size="12" font-weight="800" letter-spacing="0.06em" fill="#1d4ed8">ATTACK THEIR HOOP →</text>
+            </g>
+
+            <!-- Opponents (Chalkboard Red X's) -->
+            <g id="opp-1" class="svg-actor" style="transform: translate(432px, 140px);">
+              <circle cx="0" cy="0" r="16" fill="#ffffff" fill-opacity="0.9" />
+              <line x1="-11" y1="-11" x2="11" y2="11" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="11" y1="-11" x2="-11" y2="11" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+            </g>
+
+            <g id="opp-2" class="svg-actor" style="transform: translate(566px, 84px);">
+              <circle cx="0" cy="0" r="15" fill="#ffffff" fill-opacity="0.9" />
+              <line x1="-10" y1="-10" x2="10" y2="10" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="10" y1="-10" x2="-10" y2="10" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+            </g>
+
+            <g id="opp-3" class="svg-actor" style="transform: translate(566px, 194px);">
+              <circle cx="0" cy="0" r="15" fill="#ffffff" fill-opacity="0.9" />
+              <line x1="-10" y1="-10" x2="10" y2="10" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="10" y1="-10" x2="-10" y2="10" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+            </g>
+
+            <!-- Your Team (Blue Circles / O's) -->
+            <g id="team-you" class="svg-actor" style="transform: translate(348px, 140px);">
+              <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">YOU</text>
+            </g>
+
+            <g id="team-2" class="svg-actor" style="transform: translate(516px, 68px);">
+              <circle cx="0" cy="0" r="15" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#2</text>
+            </g>
+
+            <g id="team-3" class="svg-actor" style="transform: translate(516px, 184px);">
+              <circle cx="0" cy="0" r="15" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#3</text>
+            </g>
+
+            <!-- Basketball (Solid Orange Dot with Black Border) -->
+            <g id="basketball" class="svg-actor" style="transform: translate(371px, 134px);">
+              <circle cx="0" cy="0" r="8" fill="#f97316" stroke="#111111" stroke-width="2.5" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Right: Possession Toggle Controls & Explanation Banner -->
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <span class="label-kicker block">1. Toggle Ball Possession (Keys 1–2)</span>
+            <div class="grid grid-cols-1 gap-3" role="group" aria-label="Ball Possession Selector">
+              <button id="btn-offense" type="button" data-key="1" class="btn-toggle-blue w-full" aria-pressed="true">
+                <span>1. My Team Has the Ball</span>
+                <span id="check-offense" class="text-sm font-bold" aria-hidden="true">●</span>
+              </button>
+
+              <button id="btn-defense" type="button" data-key="2" class="btn-toggle-red w-full" aria-pressed="false">
+                <span>2. Other Team Has the Ball</span>
+                <span id="check-defense" class="text-sm font-bold" aria-hidden="true">○</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Clear Explanation Banner Below Toggles -->
+          <div id="explanation-banner" class="banner-offense space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="banner-title" class="text-[#1d4ed8]">OFFENSE — Your Team Has the Ball</h2>
+              <span id="banner-step-xp" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] bg-white border border-[#2563eb] text-[#1d4ed8]">
+                Click buttons to earn +20 XP
+              </span>
+            </div>
+            <p id="banner-body">
+              Your mission is to score! Dribble under control, pass to open teammates, and shoot at <strong>THEIR HOOP</strong> on the right.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ACTIVITY_ID = "1a";
+      const MAX_XP = 20;
+
+      // Initialize Shared Course Engine
+      window.BasketballCamp.init({
+        activityId: ACTIVITY_ID,
+        maxXP: MAX_XP
+      });
+
+      // --- DOM References ---
+      const btnOffense = document.getElementById("btn-offense");
+      const btnDefense = document.getElementById("btn-defense");
+      const checkOffense = document.getElementById("check-offense");
+      const checkDefense = document.getElementById("check-defense");
+      const masteryTag = document.getElementById("mastery-tag");
+
+      const courtModeBadge = document.getElementById("court-mode-badge");
+      const directionArrow = document.getElementById("direction-arrow");
+
+      const teamYou = document.getElementById("team-you");
+      const team2 = document.getElementById("team-2");
+      const team3 = document.getElementById("team-3");
+      const opp1 = document.getElementById("opp-1");
+      const opp2 = document.getElementById("opp-2");
+      const opp3 = document.getElementById("opp-3");
+      const basketball = document.getElementById("basketball");
+
+      const banner = document.getElementById("explanation-banner");
+      const bannerTitle = document.getElementById("banner-title");
+      const bannerBody = document.getElementById("banner-body");
+      const bannerStepXp = document.getElementById("banner-step-xp");
+
+      // --- State ---
+      const visitedStates = new Set();
+      let currentXP = 0;
+
+      // Show Completed badge if already mastered in saved progress
+      const existingSaved = window.BasketballCamp.getCourseSummary().saved[ACTIVITY_ID];
+      if (existingSaved && existingSaved.earned >= MAX_XP) {
+        masteryTag.classList.remove("hidden");
+      }
+
+      function updateXP(mode) {
+        if (!visitedStates.has(mode)) {
+          visitedStates.add(mode);
+          currentXP = Math.min(MAX_XP, visitedStates.size * 10);
+          window.BasketballCamp.setActivityXP(ACTIVITY_ID, currentXP, MAX_XP);
+
+          if (currentXP === MAX_XP) {
+            masteryTag.classList.remove("hidden");
+            bannerStepXp.textContent = "+20 XP Earned ✓";
+            window.BasketballCamp.playChime();
+          } else {
+            bannerStepXp.textContent = `${currentXP} / 20 XP — Toggle the other state!`;
+            window.BasketballCamp.playClick();
+          }
+        } else {
+          window.BasketballCamp.playClick();
+        }
+      }
+
+      function setTransform(el, x, y) {
+        el.style.transform = `translate(${x}px, ${y}px)`;
+      }
+
+      function activateMode(mode, shouldAwardXP = true) {
+        if (shouldAwardXP) {
+          updateXP(mode);
+        }
+
+        if (mode === "offense") {
+          btnOffense.setAttribute("aria-pressed", "true");
+          btnDefense.setAttribute("aria-pressed", "false");
+          checkOffense.textContent = "●";
+          checkDefense.textContent = "○";
+
+          courtModeBadge.textContent = "Mode: Offense";
+          courtModeBadge.className =
+            "text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-white border-[1.5px] border-[#2563eb] text-[#1d4ed8] rounded-[4px]";
+
+          // Position Your Team (Blue) attacking right toward THEIR HOOP
+          setTransform(teamYou, 348, 140);
+          setTransform(team2, 516, 68);
+          setTransform(team3, 516, 184);
+
+          // Position Opponents (Red X's) defending THEIR HOOP
+          setTransform(opp1, 432, 140);
+          setTransform(opp2, 566, 84);
+          setTransform(opp3, 566, 194);
+
+          // Ball with YOU
+          setTransform(basketball, 371, 134);
+
+          // Blue Arrow pointing Right
+          directionArrow.innerHTML = `
+            <line x1="210" y1="228" x2="536" y2="228" stroke="#2563eb" stroke-width="5" stroke-linecap="square" />
+            <polygon points="554,228 532,216 532,240" fill="#2563eb" />
+            <rect x="276" y="214" width="208" height="24" rx="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.75" />
+            <text x="380" y="230" text-anchor="middle" font-size="12" font-weight="800" letter-spacing="0.06em" fill="#1d4ed8">ATTACK THEIR HOOP →</text>
+          `;
+
+          banner.className = "banner-offense space-y-2";
+          bannerTitle.className = "text-[#1d4ed8]";
+          bannerTitle.textContent = "OFFENSE — Your Team Has the Ball";
+          bannerStepXp.className =
+            "text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] bg-white border border-[#2563eb] text-[#1d4ed8]";
+          bannerBody.innerHTML =
+            "Your mission is to score! Dribble under control, pass to open teammates, and shoot at <strong>THEIR HOOP</strong> on the right.";
+
+          window.BasketballCamp.announce(
+            "Offense selected. Your team has the ball. Attack their hoop on the right to score."
+          );
+        } else {
+          btnOffense.setAttribute("aria-pressed", "false");
+          btnDefense.setAttribute("aria-pressed", "true");
+          checkOffense.textContent = "○";
+          checkDefense.textContent = "●";
+
+          courtModeBadge.textContent = "Mode: Defense";
+          courtModeBadge.className =
+            "text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-white border-[1.5px] border-[#dc2626] text-[#b91c1c] rounded-[4px]";
+
+          // Position Opponents (Red X's) attacking left toward OUR HOOP
+          setTransform(opp1, 392, 140);
+          setTransform(opp2, 248, 72);
+          setTransform(opp3, 248, 192);
+
+          // Position Your Team (Blue) hustling back between opponents and OUR HOOP
+          setTransform(teamYou, 305, 140);
+          setTransform(team2, 192, 84);
+          setTransform(team3, 192, 188);
+
+          // Ball with Opponent #1
+          setTransform(basketball, 369, 134);
+
+          // Red Arrow pointing Left
+          directionArrow.innerHTML = `
+            <line x1="550" y1="228" x2="224" y2="228" stroke="#dc2626" stroke-width="5" stroke-linecap="square" />
+            <polygon points="206,228 228,216 228,240" fill="#dc2626" />
+            <rect x="244" y="214" width="272" height="24" rx="3" fill="#ffffff" stroke="#dc2626" stroke-width="1.75" />
+            <text x="380" y="230" text-anchor="middle" font-size="12" font-weight="800" letter-spacing="0.06em" fill="#b91c1c">← HUSTLE BACK &amp; PROTECT OUR HOOP</text>
+          `;
+
+          banner.className = "banner-defense space-y-2";
+          bannerTitle.className = "text-[#b91c1c]";
+          bannerTitle.textContent = "DEFENSE — Other Team Has the Ball";
+          bannerStepXp.className =
+            "text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] bg-white border border-[#dc2626] text-[#b91c1c]";
+          bannerBody.innerHTML =
+            "Your job flips immediately! Hustle back toward <strong>OUR HOOP</strong> on the left and stay between your opponent and the basket.";
+
+          window.BasketballCamp.announce(
+            "Defense selected. The other team has the ball. Hustle back and protect our hoop on the left."
+          );
+        }
+      }
+
+      // --- Event Listeners ---
+      btnOffense.addEventListener("click", () => activateMode("offense", true));
+      btnDefense.addEventListener("click", () => activateMode("defense", true));
+
+      // Arrow-key navigation between toggle buttons
+      [btnOffense, btnDefense].forEach((btn) => {
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+            e.preventDefault();
+            btnDefense.focus();
+            activateMode("defense", true);
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+            e.preventDefault();
+            btnOffense.focus();
+            activateMode("offense", true);
+          }
+        });
+      });
+
+      // Initialize visual state without awarding XP until first interaction
+      activateMode("offense", false);
+    });
+  </script>
+</body>
+</html>

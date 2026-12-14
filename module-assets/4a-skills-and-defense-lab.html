@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skills, Spacing &amp; Defense Lab</title>
+  <script src="../tailwind-cdn/js/tailwind.cdn.min.js"></script>
+  <link rel="stylesheet" href="../style.css" />
+  
+</head>
+<body>
+  <!-- Screen-Reader Live Region -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="app-shell space-y-5">
+    <!-- Unified Top Header: Navigation, Status, Title & Directions -->
+    <header class="card-panel space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="top-nav-group flex flex-wrap items-center gap-2.5">
+          <span class="label-kicker">Module 4 • Asset 4A</span>
+          <span id="lab-progress-badge" class="text-xs sm:text-sm font-bold px-2.5 py-1 border-[1.5px] border-[#111111] rounded-[4px] bg-[#f5f5f7]">
+            Skills Mastered: 1 / 6
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2" aria-label="Experience Points Progress">
+            <span id="xp-label" class="text-xs sm:text-sm font-bold tracking-tight">0 / 80 XP</span>
+            <div id="xp-progressbar" class="xp-track" role="progressbar" aria-label="XP Earned" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0">
+              <div id="xp-fill" class="xp-fill"></div>
+            </div>
+          </div>
+
+          <button id="sound-toggle" type="button" class="btn-sound" aria-pressed="true">
+            Sound: On
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1 pt-2.5 border-t border-[#d4d4d8]">
+        <h1 id="lab-main-title">Skills, Spacing &amp; Defense Lab</h1>
+        <p class="header-directions">
+          Select any topic (keys <strong>1–6</strong>) to explore individual fundamentals, compare <strong>Magnet Ball vs. Pro Spacing</strong>, and complete the <strong>Ball–You–Hoop</strong> defense drill from a bird's-eye court view (<strong>80 XP</strong> total).
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Lab Card -->
+    <section class="card-panel space-y-5" aria-labelledby="lab-main-title">
+      <!-- Responsive Side-by-Side Split: Bird's-Eye Half-Court Left + Controls & Coaching Right -->
+      <div class="court-split-even">
+        <!-- Left: Persistent Bird's-Eye Half-Court View (Pale Hardwood) -->
+        <div id="court-panel-wrapper" class="surface-muted p-3 sm:p-5 space-y-3 sticky-court">
+          <!-- Dynamic Court Header Legend -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-[#111111] px-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="inline-block w-3 h-3 rounded-full bg-[#2563eb]"></span>
+                Offense / You
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="text-[#dc2626] font-extrabold">✕</span>
+                Defense / Opp
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="inline-block w-3 h-3 rounded-full bg-[#f97316] border border-[#111111]"></span>
+                Ball
+              </span>
+            </div>
+            <span id="court-status-pill" class="px-2.5 py-0.5 rounded-[4px] bg-[#f0fdf4] border border-[#15803d] text-[#15803d]">
+              ✓ Pro Form
+            </span>
+          </div>
+
+          <!-- Unified 500x430 Bird's-Eye Half-Court SVG -->
+          <div id="court-focus-box" tabindex="-1" class="rounded-[4px]">
+            <svg id="lab-court-svg" viewBox="0 0 500 430" class="w-full max-w-[540px] mx-auto h-auto block bg-white border-[1.5px] border-[#111111] rounded-[4px]" role="img" aria-label="Bird's-eye basketball half-court tactical diagram">
+              <!-- Outer Margin & Pale Hardwood Court Floor -->
+              <rect x="0" y="0" width="500" height="430" fill="#ffffff" />
+              <rect x="24" y="24" width="452" height="382" fill="#fef3c7" stroke="#111111" stroke-width="2" />
+
+              <!-- 3-Point Arc -->
+              <path d="M 66 24 L 66 142 A 184 176 0 0 0 434 142 L 434 24" fill="#fffbeb" stroke="#111111" stroke-width="2" />
+
+              <!-- The Paint (Key) -->
+              <rect x="178" y="24" width="144" height="186" fill="#fef3c7" stroke="#111111" stroke-width="2" />
+
+              <!-- Free-Throw Circle -->
+              <path d="M 196 210 A 54 54 0 0 0 304 210" fill="none" stroke="#111111" stroke-width="2" />
+              <path d="M 196 210 A 54 54 0 0 1 304 210" fill="none" stroke="#111111" stroke-width="1.75" stroke-dasharray="6,5" />
+
+              <!-- Backboard & Orange Hoop -->
+              <line x1="214" y1="46" x2="286" y2="46" stroke="#111111" stroke-width="4" stroke-linecap="square" />
+              <circle cx="250" cy="68" r="14" fill="#ffffff" stroke="#f97316" stroke-width="3.5" />
+
+              <!-- Half-Court Line at Bottom -->
+              <line x1="24" y1="406" x2="476" y2="406" stroke="#111111" stroke-width="2.5" />
+              <path d="M 196 406 A 54 54 0 0 1 304 406" fill="none" stroke="#111111" stroke-width="2" />
+
+              <!-- =======================================================
+                   LAYER A: INDIVIDUAL SKILLS OVERLAY (TABS 1–4)
+                   ======================================================= -->
+              <g id="layer-skill-diagram"></g>
+
+              <!-- =======================================================
+                   LAYER B: MAGNET BALL VS. PRO SPACING (TAB 5)
+                   ======================================================= -->
+              <g id="layer-spacing-game" class="hidden">
+                <!-- 3 Dashed Open Passing Lanes -->
+                <g id="passing-lanes" class="passing-lanes-group" opacity="0">
+                  <line x1="250" y1="315" x2="96" y2="215" stroke="#2563eb" stroke-width="3" stroke-dasharray="7,5" />
+                  <rect x="122" y="253" width="82" height="20" rx="3" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+                  <text x="163" y="267" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">OPEN LANE 1</text>
+
+                  <line x1="250" y1="315" x2="404" y2="215" stroke="#2563eb" stroke-width="3" stroke-dasharray="7,5" />
+                  <rect x="296" y="253" width="82" height="20" rx="3" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+                  <text x="337" y="267" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">OPEN LANE 2</text>
+
+                  <line x1="250" y1="315" x2="292" y2="148" stroke="#2563eb" stroke-width="3" stroke-dasharray="7,5" />
+                  <rect x="228" y="218" width="82" height="20" rx="3" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+                  <text x="269" y="232" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">OPEN LANE 3</text>
+                </g>
+
+                <!-- Magnet Trap Ring -->
+                <g id="magnet-trap-ring" class="passing-lanes-group" opacity="1">
+                  <circle cx="250" cy="268" r="68" fill="#dc2626" fill-opacity="0.06" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,4" />
+                  <rect x="174" y="348" width="152" height="20" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+                  <text x="250" y="362" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">TRAPPED IN CROWD!</text>
+                </g>
+
+                <!-- 4 Defenders -->
+                <g id="sp-def1" class="svg-actor" style="transform: translate(250px, 212px);">
+                  <circle cx="0" cy="0" r="22" fill="#dc2626" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3" />
+                  <line x1="-9" y1="-9" x2="9" y2="9" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+                  <line x1="9" y1="-9" x2="-9" y2="9" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+                </g>
+
+                <g id="sp-def2" class="svg-actor" style="transform: translate(186px, 254px);">
+                  <circle cx="0" cy="0" r="22" fill="#dc2626" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3" />
+                  <line x1="-9" y1="-9" x2="9" y2="9" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+                  <line x1="9" y1="-9" x2="-9" y2="9" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+                </g>
+
+                <g id="sp-def3" class="svg-actor" style="transform: translate(314px, 254px);">
+                  <circle cx="0" cy="0" r="22" fill="#dc2626" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3" />
+                  <line x1="-9" y1="-9" x2="9" y2="9" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+                  <line x1="9" y1="-9" x2="-9" y2="9" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+                </g>
+
+                <g id="sp-def4" class="svg-actor" style="transform: translate(250px, 324px);">
+                  <circle cx="0" cy="0" r="22" fill="#dc2626" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3" />
+                  <line x1="-9" y1="-9" x2="9" y2="9" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+                  <line x1="9" y1="-9" x2="-9" y2="9" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+                </g>
+
+                <!-- 4 Offensive Teammates -->
+                <g id="sp-mate2" class="svg-actor" style="transform: translate(216px, 268px);">
+                  <circle cx="0" cy="0" r="15" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" />
+                  <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">#2</text>
+                </g>
+
+                <g id="sp-mate3" class="svg-actor" style="transform: translate(284px, 268px);">
+                  <circle cx="0" cy="0" r="15" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" />
+                  <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">#3</text>
+                </g>
+
+                <g id="sp-mate4" class="svg-actor" style="transform: translate(250px, 290px);">
+                  <circle cx="0" cy="0" r="15" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" />
+                  <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">#4</text>
+                </g>
+
+                <g id="sp-mate1" class="svg-actor" style="transform: translate(250px, 248px);">
+                  <circle cx="0" cy="0" r="16" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+                  <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#1</text>
+                </g>
+
+                <!-- Orange Basketball -->
+                <g id="sp-ball" class="svg-actor" style="transform: translate(268px, 240px);">
+                  <circle cx="0" cy="0" r="8" fill="#f97316" stroke="#111111" stroke-width="2" />
+                </g>
+              </g>
+
+              <!-- =======================================================
+                   LAYER C: BALL–YOU–HOOP DEFENSE MINI-GAME (TAB 6)
+                   ======================================================= -->
+              <g id="layer-defense-game" class="hidden">
+                <!-- Subtle Defensive Lane Markers -->
+                <circle cx="178" cy="168" r="6" fill="#d4d4d8" />
+                <circle cx="250" cy="178" r="6" fill="#d4d4d8" />
+                <circle cx="322" cy="168" r="6" fill="#d4d4d8" />
+
+                <!-- Ball–You–Hoop Shield Line -->
+                <line
+                  id="shield-line"
+                  x1="105"
+                  y1="268"
+                  x2="250"
+                  y2="68"
+                  stroke="#dc2626"
+                  stroke-width="3.5"
+                  stroke-dasharray="9,6"
+                />
+
+                <!-- Attacker (Bold Red X + Orange Basketball) -->
+                <g id="def-attacker" class="svg-actor" style="transform: translate(105px, 268px);">
+                  <line x1="-12" y1="-12" x2="12" y2="12" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+                  <line x1="12" y1="-12" x2="-12" y2="12" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+                  <circle cx="16" cy="-12" r="8" fill="#f97316" stroke="#111111" stroke-width="2" />
+                  <rect x="-34" y="16" width="68" height="17" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.25" />
+                  <text x="0" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">ATTACKER</text>
+                </g>
+
+                <!-- YOU (Defender — Solid Team Blue Circle) -->
+                <g id="def-you" class="svg-actor" style="transform: translate(250px, 178px);">
+                  <circle id="def-you-ring" cx="0" cy="0" r="25" fill="#2563eb" fill-opacity="0.1" stroke="#2563eb" stroke-width="1.75" stroke-dasharray="4,3" />
+                  <circle cx="0" cy="0" r="17" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+                  <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">YOU</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right: 2x3 Responsive Topic Tabs + Interactive Coaching / Drill Panel -->
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <span class="label-kicker block">1. Select a Skill or Court Drill</span>
+            <div id="topic-tabs" class="grid grid-cols-2 gap-2" role="group" aria-label="Basketball Skills and Drills"></div>
+          </div>
+
+          <!-- Dynamic Right Card Stage -->
+          <div id="right-panel-stage"></div>
+        </div>
+      </div>
+
+      <!-- Lab Mastery Banner -->
+      <div id="lab-complete-banner" class="hidden p-4 sm:p-5 rounded-[4px] bg-[#f5f5f7] border-[1.5px] border-[#111111] flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <h2 class="card-title">Lab Complete — 80 / 80 XP Earned!</h2>
+          <p class="text-[#4b5563]">You mastered all 4 core fundamentals, Pro Court Spacing, and the Ball–You–Hoop defense drill.</p>
+        </div>
+        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 bg-[#111111] text-white rounded-[4px]">
+          All 6 Mastered ✓
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <script src="../script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ACTIVITY_ID = "4a";
+      const MAX_XP = 80;
+
+      // Initialize Shared Course Engine
+      window.BasketballCamp.init({
+        activityId: ACTIVITY_ID,
+        maxXP: MAX_XP
+      });
+
+      // --- 6 Topics (4 Bird's-Eye Fundamentals + 1 Pro Spacing Toggle + 1 Defense Mini-Game) ---
+      const topics = [
+        {
+          id: "triple-threat",
+          type: "skill",
+          tabLabel: "Triple Threat",
+          category: "Offensive Stance",
+          badgeClass: "badge-blue",
+          title: "Triple Threat Position",
+          summary:
+            "When you catch a pass before dribbling, drop into a balanced stance where you can immediately Shoot, Pass, or Dribble.",
+          checkpoints: [
+            "Square your hips toward the hoop with knees bent and weight balanced.",
+            "Tuck the ball in a protected hip pocket away from the defender's reach.",
+            "Keep your eyes scanning the floor to read open passing and driving lanes."
+          ],
+          proCallout:
+            "Protecting the ball on your outside hip keeps defenders from slapping it away while keeping Shoot, Pass, and Dribble options open.",
+          mistakeCallout:
+            "Holding the ball straight out in front of your body lets a tight defender tie you up or steal it easily.",
+          proOverlaySvg: `
+            <!-- Defender X on Right Wing -->
+            <g transform="translate(322, 206)">
+              <circle cx="0" cy="0" r="18" fill="#ffffff" stroke="#dc2626" stroke-width="2" />
+              <line x1="-9" y1="-9" x2="9" y2="9" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+              <line x1="9" y1="-9" x2="-9" y2="9" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+              <text x="0" y="-24" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">DEFENDER (X)</text>
+            </g>
+
+            <!-- YOU in Balanced Triple Threat Stance -->
+            <g transform="translate(348, 252)">
+              <!-- Stance Orientation Arc -->
+              <path d="M -22 -14 A 26 26 0 0 1 18 -18" fill="none" stroke="#15803d" stroke-width="3" />
+              <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">YOU</text>
+              <!-- Protected Hip-Pocket Ball -->
+              <circle cx="19" cy="10" r="9" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <rect x="-12" y="24" width="84" height="18" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5" />
+              <text x="30" y="36" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">HIP POCKET ✓</text>
+            </g>
+
+            <!-- 3 Threat Arrows: 1. Shoot, 2. Pass, 3. Dribble -->
+            <line x1="334" y1="234" x2="274" y2="108" stroke="#15803d" stroke-width="3" stroke-dasharray="6,4" />
+            <polygon points="268,96 281,107 268,113" fill="#15803d" />
+            <rect x="242" y="146" width="72" height="19" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5" />
+            <text x="278" y="159" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">1. SHOOT</text>
+
+            <line x1="326" y1="254" x2="178" y2="262" stroke="#15803d" stroke-width="3" stroke-dasharray="6,4" />
+            <polygon points="165,263 180,255 180,269" fill="#15803d" />
+            <rect x="195" y="236" width="66" height="19" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5" />
+            <text x="228" y="249" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">2. PASS</text>
+
+            <path d="M 368 242 Q 418 190 385 130" fill="none" stroke="#15803d" stroke-width="3" />
+            <polygon points="379,119 392,129 380,136" fill="#15803d" />
+            <rect x="378" y="172" width="78" height="19" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5" />
+            <text x="417" y="185" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">3. DRIBBLE</text>
+          `,
+          mistakeOverlaySvg: `
+            <!-- Defender Stealing Easily -->
+            <g transform="translate(318, 204)">
+              <circle cx="0" cy="0" r="20" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5" />
+              <line x1="-10" y1="-10" x2="10" y2="10" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="10" y1="-10" x2="-10" y2="10" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <text x="0" y="-26" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">EASY STEAL! ✕</text>
+            </g>
+
+            <!-- YOU Holding Ball Exposed in Front -->
+            <g transform="translate(348, 252)">
+              <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">YOU</text>
+              <!-- Exposed Ball Right Against Defender -->
+              <circle cx="-17" cy="-24" r="9" fill="#f97316" stroke="#dc2626" stroke-width="2.5" />
+              <rect x="-78" y="24" width="156" height="20" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+              <text x="0" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">✕ BALL EXPOSED IN FRONT</text>
+            </g>
+          `
+        },
+        {
+          id: "control-dribble",
+          type: "skill",
+          tabLabel: "Control Dribble",
+          category: "Ball-Handling",
+          badgeClass: "badge-blue",
+          title: "Control Dribble & Court Vision",
+          summary:
+            "Keep your dribble low at waist height on your protected side while keeping your head up to spot open teammates down the court.",
+          checkpoints: [
+            "Push the ball with your fingerpads at or below waist height—never slap it high.",
+            "Keep your body between the defender and the basketball to shield the dribble.",
+            "Keep your eyes up scanning the full court instead of looking down at the ball."
+          ],
+          proCallout:
+            "Shielding the ball on your outside hip with your eyes up keeps the ball safe and reveals open teammates cutting toward the basket.",
+          mistakeCallout:
+            "Dribbling high in front of a defender while staring down at the floor blinds you to open teammates and invites steals.",
+          proOverlaySvg: `
+            <!-- Open Teammate #2 Cutting Downcourt -->
+            <g transform="translate(345, 165)">
+              <circle cx="0" cy="0" r="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">#2</text>
+              <text x="0" y="-22" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">SPOTTED OPEN ✓</text>
+            </g>
+
+            <!-- Defender Guarding Angle -->
+            <g transform="translate(212, 262)">
+              <line x1="-10" y1="-10" x2="10" y2="10" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+              <line x1="10" y1="-10" x2="-10" y2="10" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+            </g>
+
+            <!-- Eyes-Up Vision Cone from YOU -->
+            <polygon points="168,288 265,120 385,185" fill="#2563eb" fill-opacity="0.1" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5,4" />
+            <rect x="206" y="182" width="118" height="20" rx="3" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+            <text x="265" y="196" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">EYES UP VISION ✓</text>
+
+            <!-- YOU Shielding Ball on Outside Hip -->
+            <g transform="translate(168, 294)">
+              <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">YOU</text>
+              <!-- Protected Outside Ball -->
+              <circle cx="-21" cy="8" r="9" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <rect x="-56" y="24" width="112" height="19" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5" />
+              <text x="0" y="37" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">SHIELDED LOW ✓</text>
+            </g>
+          `,
+          mistakeOverlaySvg: `
+            <!-- Open Teammate Missed -->
+            <g transform="translate(345, 165)">
+              <circle cx="0" cy="0" r="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2" opacity="0.55" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">#2</text>
+              <text x="0" y="-22" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4b5563">UNSEEN TEAMMATE</text>
+            </g>
+
+            <!-- Defender Stealing Exposed Dribble -->
+            <g transform="translate(212, 262)">
+              <circle cx="0" cy="0" r="20" fill="#fef2f2" stroke="#dc2626" stroke-width="2" />
+              <line x1="-10" y1="-10" x2="10" y2="10" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="10" y1="-10" x2="-10" y2="10" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <text x="24" y="-18" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">STEALS HIGH DRIBBLE ✕</text>
+            </g>
+
+            <!-- YOU Looking Down with Exposed Ball -->
+            <g transform="translate(168, 294)">
+              <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">YOU</text>
+              <!-- Exposed Ball in Front -->
+              <circle cx="22" cy="-14" r="10" fill="#f97316" stroke="#dc2626" stroke-width="2.5" />
+              <rect x="-64" y="24" width="144" height="20" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+              <text x="8" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">✕ EYES DOWN &amp; EXPOSED</text>
+            </g>
+          `
+        },
+        {
+          id: "beef-shot",
+          type: "skill",
+          tabLabel: "B.E.E.F. Shot",
+          category: "Shooting Form",
+          badgeClass: "badge-orange",
+          title: "B.E.E.F. Shooting Alignment",
+          summary:
+            "Repeat the four B.E.E.F. fundamentals on every shot: Balance your feet, lock your Eyes on the rim, tuck your Elbow in, and Follow-Through.",
+          checkpoints: [
+            "Balance: Square both feet toward the basket at shoulder width.",
+            "Eyes & Elbow: Lock your eyes on the rim and align your shooting elbow straight under the ball.",
+            "Follow-Through: Snap your wrist straight toward the target so the ball flies with clean backspin."
+          ],
+          proCallout:
+            "Squared feet, eyes locked on the target, and an aligned elbow send the ball straight down the center line into the hoop.",
+          mistakeCallout:
+            "Off-balance feet and a flared shooting elbow push the ball offline to the side of the rim.",
+          proOverlaySvg: `
+            <!-- Center Alignment Sightline from Shooter to Hoop -->
+            <line x1="250" y1="226" x2="250" y2="84" stroke="#15803d" stroke-width="3.5" stroke-dasharray="7,5" />
+            <polygon points="250,78 243,92 257,92" fill="#15803d" />
+            <circle cx="250" cy="68" r="21" fill="none" stroke="#15803d" stroke-width="3" />
+
+            <!-- Shot Ball In Flight -->
+            <circle cx="250" cy="144" r="9" fill="#f97316" stroke="#111111" stroke-width="2" />
+
+            <!-- B.E.E.F. Callout Badge -->
+            <rect x="64" y="132" width="136" height="42" rx="4" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5" />
+            <text x="132" y="149" text-anchor="middle" font-size="10" font-weight="800" fill="#15803d">EYES + ELBOW ALIGNED ✓</text>
+            <text x="132" y="164" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111111">Straight Follow-Through</text>
+
+            <!-- Shooter with Squared Foot Alignment Markers -->
+            <g transform="translate(250, 246)">
+              <!-- Squared Foot Markers -->
+              <rect x="-24" y="-12" width="8" height="20" rx="2" fill="#15803d" />
+              <rect x="16" y="-12" width="8" height="20" rx="2" fill="#15803d" />
+              <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">YOU</text>
+              <rect x="-74" y="24" width="148" height="20" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5" />
+              <text x="0" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">FEET SQUARED TO RIM ✓</text>
+            </g>
+          `,
+          mistakeOverlaySvg: `
+            <!-- Offline Shot Trajectory Missing Right -->
+            <line x1="258" y1="226" x2="318" y2="74" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="6,4" />
+            <circle cx="312" cy="88" r="9" fill="#f97316" stroke="#dc2626" stroke-width="2.5" />
+
+            <!-- Mistake Callout -->
+            <rect x="314" y="128" width="146" height="42" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+            <text x="387" y="145" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">✕ FLARED ELBOW PUSH</text>
+            <text x="387" y="160" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111111">Shot misses wide right</text>
+
+            <!-- Shooter with Twisted/Off-Balance Feet -->
+            <g transform="translate(250, 246)">
+              <rect x="-26" y="-4" width="8" height="20" rx="2" fill="#dc2626" transform="rotate(-24 -22 6)" />
+              <rect x="18" y="-16" width="8" height="20" rx="2" fill="#dc2626" transform="rotate(28 22 -6)" />
+              <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">YOU</text>
+              <rect x="-76" y="24" width="152" height="20" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+              <text x="0" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">✕ OFF-BALANCE FOOTWORK</text>
+            </g>
+          `
+        },
+        {
+          id: "defensive-stance",
+          type: "skill",
+          tabLabel: "Defensive Stance",
+          category: "Lockdown Defense",
+          badgeClass: "badge-red",
+          title: "Defensive Stance & Footwork",
+          summary:
+            "Guard with your feet, not your hands—sink your hips low, keep active hands wide, and slide laterally without reaching in.",
+          checkpoints: [
+            "Keep your body positioned between the ball handler and the basket.",
+            "Stay low with wide feet and quick lateral slides (never cross your feet).",
+            "Keep hands wide and contest shots straight up to avoid reaching fouls."
+          ],
+          proCallout:
+            "Staying low with wide active hands forces the ball handler to pick up their dribble without giving away a reaching foul.",
+          mistakeCallout:
+            "Reaching across with your arm puts you off-balance, draws a foul, and opens a direct driving lane to the hoop.",
+          proOverlaySvg: `
+            <!-- Shield Line Between Attacker and Hoop -->
+            <line x1="172" y1="274" x2="250" y2="68" stroke="#15803d" stroke-width="3" stroke-dasharray="6,4" />
+
+            <!-- Attacker with Ball -->
+            <g transform="translate(172, 274)">
+              <line x1="-11" y1="-11" x2="11" y2="11" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="11" y1="-11" x2="-11" y2="11" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="16" cy="-10" r="8" fill="#f97316" stroke="#111111" stroke-width="2" />
+              <text x="0" y="26" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">BALL HANDLER</text>
+            </g>
+
+            <!-- YOU in Low Wide Stance with Lateral Slide Arrows -->
+            <g transform="translate(212, 168)">
+              <!-- Wide Active Hands Bar -->
+              <line x1="-30" y1="10" x2="30" y2="-10" stroke="#2563eb" stroke-width="5" stroke-linecap="round" />
+              <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">YOU</text>
+              <!-- Slide Arrows -->
+              <line x1="-36" y1="0" x2="-58" y2="0" stroke="#15803d" stroke-width="3" />
+              <polygon points="-68,0 -56,-6 -56,6" fill="#15803d" />
+              <line x1="36" y1="0" x2="58" y2="0" stroke="#15803d" stroke-width="3" />
+              <polygon points="68,0 56,-6 56,6" fill="#15803d" />
+            </g>
+
+            <rect x="256" y="156" width="168" height="22" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5" />
+            <text x="340" y="171" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d">WIDE HANDS • SLIDE FEET ✓</text>
+          `,
+          mistakeOverlaySvg: `
+            <!-- Attacker Driving Straight Into Open Lane -->
+            <g transform="translate(172, 274)">
+              <line x1="-11" y1="-11" x2="11" y2="11" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="11" y1="-11" x2="-11" y2="11" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="16" cy="-10" r="8" fill="#f97316" stroke="#111111" stroke-width="2" />
+            </g>
+
+            <line x1="184" y1="252" x2="242" y2="96" stroke="#dc2626" stroke-width="4" />
+            <polygon points="247,83 234,96 248,101" fill="#dc2626" />
+
+            <!-- YOU Lunging & Reaching In -->
+            <g transform="translate(246, 232)">
+              <circle cx="0" cy="0" r="18" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">YOU</text>
+              <line x1="-16" y1="8" x2="-46" y2="24" stroke="#dc2626" stroke-width="4.5" stroke-dasharray="4,3" />
+              <rect x="24" y="-12" width="144" height="22" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+              <text x="96" y="3" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">✕ REACHING FOUL!</text>
+            </g>
+          `
+        },
+        {
+          id: "court-spacing",
+          type: "spacing",
+          tabLabel: "Court Spacing",
+          category: "Offense Teamwork",
+          badgeClass: "badge-blue",
+          title: "Magnet Ball vs. Pro Spacing"
+        },
+        {
+          id: "defense-drill",
+          type: "defense",
+          tabLabel: "Defense Drill",
+          category: "Defense Mini-Game",
+          badgeClass: "badge-red",
+          title: "Ball–You–Hoop Positioning"
+        }
+      ];
+
+      // --- DOM References ---
+      const labProgressBadge = document.getElementById("lab-progress-badge");
+      const labCompleteBanner = document.getElementById("lab-complete-banner");
+      const topicTabsContainer = document.getElementById("topic-tabs");
+      const rightPanelStage = document.getElementById("right-panel-stage");
+
+      const courtStatusPill = document.getElementById("court-status-pill");
+      const courtFocusBox = document.getElementById("court-focus-box");
+      const layerSkillDiagram = document.getElementById("layer-skill-diagram");
+      const layerSpacingGame = document.getElementById("layer-spacing-game");
+      const layerDefenseGame = document.getElementById("layer-defense-game");
+
+      // --- Mastered & XP Tracking (Max 80 XP) ---
+      // 4 Individual Skills (+10 each = 40) + Pro Spacing (+10) + 3 Defense Rounds (+10 each = 30) = 80 XP
+      let xp = 0;
+      const completedTopics = new Set(); // tracks each of the 6 tabs once completed
+      let spacingAwarded = false;
+      const defenseRoundsSolved = new Set();
+
+      // Current UI State
+      let activeTopicIndex = 0;
+      let activeSkillFormMode = "pro"; // "pro" | "mistake"
+      let activeSpacingMode = "magnet"; // "magnet" | "spacing"
+
+      // Defense Mini-Game State
+      let defRoundIndex = 0;
+      let currentLane = "center";
+      let defRoundLocked = false;
+
+      function awardXP(amount) {
+        xp = Math.min(MAX_XP, xp + amount);
+        window.BasketballCamp.setActivityXP(ACTIVITY_ID, xp, MAX_XP);
+        updateMasteryCounter();
+      }
+
+      function updateMasteryCounter() {
+        const count = completedTopics.size;
+        labProgressBadge.textContent = `Skills Mastered: ${count} / ${topics.length}`;
+        if (count === topics.length && xp >= MAX_XP) {
+          labCompleteBanner.classList.remove("hidden");
+        }
+      }
+
+      function setTransform(el, x, y) {
+        if (el) el.style.transform = `translate(${x}px, ${y}px)`;
+      }
+
+      function renderTabs() {
+        topicTabsContainer.innerHTML = "";
+        topics.forEach((topic, idx) => {
+          const isSelected = idx === activeTopicIndex;
+          const isDone = completedTopics.has(topic.id);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.key = String(idx + 1);
+          btn.className = "zone-pill justify-center text-center w-full text-sm py-2.5 px-2.5";
+          btn.setAttribute("aria-pressed", String(isSelected));
+          if (isDone) {
+            btn.classList.add("is-discovered");
+          }
+          btn.textContent = `${idx + 1}. ${topic.tabLabel}${isDone ? " ✓" : ""}`;
+
+          btn.addEventListener("click", () => {
+            window.BasketballCamp.playClick();
+            activeTopicIndex = idx;
+            if (topic.type === "skill") {
+              activeSkillFormMode = "pro";
+            }
+            renderActiveTopic(true);
+          });
+
+          topicTabsContainer.appendChild(btn);
+        });
+      }
+
+      // =========================================================
+      // MODE 1: INDIVIDUAL SKILLS (TABS 1–4)
+      // =========================================================
+      function renderSkillMode(topic, shouldAnnounce) {
+        layerSkillDiagram.classList.remove("hidden");
+        layerSpacingGame.classList.add("hidden");
+        layerDefenseGame.classList.add("hidden");
+        courtFocusBox.setAttribute("tabindex", "-1");
+
+        // Award +10 XP first time this individual skill is explored
+        if (!completedTopics.has(topic.id)) {
+          completedTopics.add(topic.id);
+          awardXP(10);
+          if (xp >= MAX_XP) {
+            window.BasketballCamp.playFanfare();
+          } else {
+            window.BasketballCamp.playChime();
+          }
+        }
+
+        renderTabs();
+
+        const isPro = activeSkillFormMode === "pro";
+
+        // Update Left Court SVG & Status Pill
+        if (isPro) {
+          layerSkillDiagram.innerHTML = topic.proOverlaySvg;
+          courtStatusPill.textContent = "✓ Pro Form";
+          courtStatusPill.className =
+            "px-2.5 py-0.5 rounded-[4px] bg-[#f0fdf4] border border-[#15803d] text-[#15803d]";
+        } else {
+          layerSkillDiagram.innerHTML = topic.mistakeOverlaySvg;
+          courtStatusPill.textContent = "✕ Common Mistake";
+          courtStatusPill.className =
+            "px-2.5 py-0.5 rounded-[4px] bg-[#fef2f2] border border-[#dc2626] text-[#b91c1c]";
+        }
+
+        // Render Right Coaching Card
+        rightPanelStage.innerHTML = `
+          <article class="surface-muted space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${topic.badgeClass}">
+                ${topic.category}
+              </span>
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] bg-[#111111] text-white">
+                Mastered ✓ (+10 XP)
+              </span>
+            </div>
+
+            <div class="space-y-1.5">
+              <h2>${topic.title}</h2>
+              <p class="text-[#111111] leading-relaxed">${topic.summary}</p>
+            </div>
+
+            <!-- Pro Form vs. Common Mistake Toggle -->
+            <div class="grid grid-cols-2 gap-2" role="group" aria-label="Compare Pro Form and Common Mistake">
+              <button id="btn-skill-pro" type="button" class="btn-toggle" aria-pressed="${isPro}">
+                ✓ Pro Form
+              </button>
+              <button id="btn-skill-mistake" type="button" class="btn-toggle" aria-pressed="${!isPro}">
+                ✕ Mistake
+              </button>
+            </div>
+
+            <!-- 3 Key Checkpoints -->
+            <div class="space-y-2">
+              <span class="label-kicker block">Key Checkpoints</span>
+              <ul class="space-y-2 text-sm text-[#111111]">
+                ${topic.checkpoints
+                  .map(
+                    (pt, i) => `
+                  <li class="flex items-start gap-2.5 p-2.5 rounded-[4px] bg-white border border-[#d4d4d8]">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-[3px] bg-[#111111] text-white text-xs font-bold shrink-0 mt-0.5">${i + 1}</span>
+                    <span>${pt}</span>
+                  </li>
+                `
+                  )
+                  .join("")}
+              </ul>
+            </div>
+
+            <!-- Coach's Callout Box -->
+            <div class="${isPro ? "callout-lockdown" : "callout-warning"} text-sm">
+              <strong class="block text-xs font-bold uppercase tracking-wider ${
+                isPro ? "text-[#15803d]" : "text-[#b91c1c]"
+              } mb-1">
+                ${isPro ? "✓ Why Pro Form Works" : "✕ Watch Out For This Mistake"}
+              </strong>
+              <span>${isPro ? topic.proCallout : topic.mistakeCallout}</span>
+            </div>
+          </article>
+        `;
+
+        document.getElementById("btn-skill-pro").addEventListener("click", () => {
+          if (activeSkillFormMode !== "pro") {
+            window.BasketballCamp.playClick();
+            activeSkillFormMode = "pro";
+            renderSkillMode(topic, true);
+          }
+        });
+
+        document.getElementById("btn-skill-mistake").addEventListener("click", () => {
+          if (activeSkillFormMode !== "mistake") {
+            window.BasketballCamp.playClick();
+            activeSkillFormMode = "mistake";
+            renderSkillMode(topic, true);
+          }
+        });
+
+        if (shouldAnnounce) {
+          const label = isPro ? "Pro Form" : "Common Mistake";
+          const note = isPro ? topic.proCallout : topic.mistakeCallout;
+          window.BasketballCamp.announce(`${topic.title}, ${label}. ${note}`);
+        }
+      }
+
+      // =========================================================
+      // MODE 2: MAGNET BALL VS. PRO SPACING (TAB 5)
+      // =========================================================
+      const passingLanes = document.getElementById("passing-lanes");
+      const magnetTrapRing = document.getElementById("magnet-trap-ring");
+      const spMate1 = document.getElementById("sp-mate1");
+      const spMate2 = document.getElementById("sp-mate2");
+      const spMate3 = document.getElementById("sp-mate3");
+      const spMate4 = document.getElementById("sp-mate4");
+      const spBall = document.getElementById("sp-ball");
+      const spDef1 = document.getElementById("sp-def1");
+      const spDef2 = document.getElementById("sp-def2");
+      const spDef3 = document.getElementById("sp-def3");
+      const spDef4 = document.getElementById("sp-def4");
+
+      function applySpacingPositions(mode, playSound, shouldAnnounce) {
+        activeSpacingMode = mode;
+        const isPro = mode === "spacing";
+
+        if (isPro) {
+          setTransform(spMate1, 250, 315);
+          setTransform(spBall, 268, 307);
+          setTransform(spMate2, 96, 215);
+          setTransform(spMate3, 404, 215);
+          setTransform(spMate4, 292, 148);
+
+          setTransform(spDef1, 250, 272);
+          setTransform(spDef2, 132, 188);
+          setTransform(spDef3, 368, 188);
+          setTransform(spDef4, 266, 126);
+
+          passingLanes.setAttribute("opacity", "1");
+          magnetTrapRing.setAttribute("opacity", "0");
+
+          courtStatusPill.textContent = "3 Open Passing Lanes ✓";
+          courtStatusPill.className =
+            "px-2.5 py-0.5 rounded-[4px] bg-[#f0fdf4] border border-[#15803d] text-[#15803d]";
+
+          if (!spacingAwarded) {
+            spacingAwarded = true;
+            completedTopics.add("court-spacing");
+            awardXP(10);
+            if (xp >= MAX_XP) {
+              window.BasketballCamp.playFanfare();
+            } else {
+              window.BasketballCamp.playChime();
+            }
+          } else if (playSound) {
+            window.BasketballCamp.playClick();
+          }
+
+          if (shouldAnnounce) {
+            window.BasketballCamp.announce(
+              "Pro Spacing mode active. Teammates spread to the wings and paint, opening 3 dashed passing lanes."
+            );
+          }
+        } else {
+          setTransform(spMate1, 250, 248);
+          setTransform(spBall, 268, 240);
+          setTransform(spMate2, 216, 268);
+          setTransform(spMate3, 284, 268);
+          setTransform(spMate4, 250, 290);
+
+          setTransform(spDef1, 250, 212);
+          setTransform(spDef2, 186, 254);
+          setTransform(spDef3, 314, 254);
+          setTransform(spDef4, 250, 324);
+
+          passingLanes.setAttribute("opacity", "0");
+          magnetTrapRing.setAttribute("opacity", "1");
+
+          courtStatusPill.textContent = "0 Open Passing Lanes";
+          courtStatusPill.className =
+            "px-2.5 py-0.5 rounded-[4px] bg-[#fef2f2] border border-[#dc2626] text-[#b91c1c]";
+
+          if (playSound) {
+            window.BasketballCamp.playClick();
+          }
+
+          if (shouldAnnounce) {
+            window.BasketballCamp.announce(
+              "Magnet Ball mode active. All 4 teammates are bunched around the ball and trapped by 4 defenders."
+            );
+          }
+        }
+      }
+
+      function renderSpacingMode(topic, shouldAnnounce) {
+        layerSkillDiagram.classList.add("hidden");
+        layerSpacingGame.classList.remove("hidden");
+        layerDefenseGame.classList.add("hidden");
+        courtFocusBox.setAttribute("tabindex", "-1");
+
+        applySpacingPositions(activeSpacingMode, false, shouldAnnounce);
+        renderTabs();
+
+        const isPro = activeSpacingMode === "spacing";
+
+        rightPanelStage.innerHTML = `
+          <article class="surface-muted space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${topic.badgeClass}">
+                ${topic.category}
+              </span>
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${
+                spacingAwarded
+                  ? "bg-[#111111] text-white"
+                  : "bg-white border border-[#111111] text-[#111111]"
+              }">
+                ${spacingAwarded ? "Mastered ✓ (+10 XP)" : "Toggle Pro Spacing (+10 XP)"}
+              </span>
+            </div>
+
+            <div class="space-y-1.5">
+              <h2>${topic.title}</h2>
+              <p class="text-[#111111] leading-relaxed">
+                Compare what happens when everyone crowds around the ball like magnets versus spreading out to the wings and paint.
+              </p>
+            </div>
+
+            <!-- Magnet Ball vs. Pro Spacing Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="group" aria-label="Court Spacing Mode">
+              <button id="btn-magnet" type="button" class="btn-toggle" aria-pressed="${!isPro}">
+                Magnet Ball (Bunched)
+              </button>
+              <button id="btn-spacing" type="button" class="btn-toggle" aria-pressed="${isPro}">
+                Pro Spacing (Spread)
+              </button>
+            </div>
+
+            <!-- Dynamic Explanation Callout -->
+            <div class="${isPro ? "callout-lockdown" : "callout-neutral"} text-sm space-y-1.5">
+              <strong class="block text-xs font-bold uppercase tracking-wider ${
+                isPro ? "text-[#15803d]" : "text-[#b91c1c]"
+              }">
+                ${isPro ? "✓ Pro Spacing Advantage (3 Open Lanes)" : "✕ Magnet Ball Problem (0 Open Lanes)"}
+              </strong>
+              <p>
+                ${
+                  isPro
+                    ? "Spreading out to the wings and paint stretches the defense apart and opens 3 clean passing lanes for easy passes and layups!"
+                    : "When everyone runs toward the ball like magnets, 4 defenders can trap your entire team at once—leaving zero open passing lanes!"
+                }
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-[4px] bg-white border border-[#d4d4d8] text-sm">
+              <strong class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Coach's Spacing Rule</strong>
+              <span class="text-[#4b5563]">Stay at least 12–15 feet away from the teammate with the ball unless you are setting a screen.</span>
+            </div>
+          </article>
+        `;
+
+        document.getElementById("btn-magnet").addEventListener("click", () => {
+          applySpacingPositions("magnet", true, true);
+          renderSpacingMode(topic, false);
+        });
+
+        document.getElementById("btn-spacing").addEventListener("click", () => {
+          applySpacingPositions("spacing", true, true);
+          renderSpacingMode(topic, false);
+        });
+      }
+
+      // =========================================================
+      // MODE 3: BALL–YOU–HOOP DEFENSE MINI-GAME (TAB 6)
+      // =========================================================
+      const defenseRounds = [
+        {
+          id: "round-left",
+          wingLabel: "Left Wing",
+          targetLane: "left",
+          startLane: "center",
+          attackerCoords: [105, 268],
+          promptHint:
+            "The attacker dribbles to the <strong>Left Wing</strong>. Slide left onto the dashed line between the Ball and the Hoop!"
+        },
+        {
+          id: "round-right",
+          wingLabel: "Right Wing",
+          targetLane: "right",
+          startLane: "left",
+          attackerCoords: [395, 268],
+          promptHint:
+            "Quick ball reversal! The attacker swings to the <strong>Right Wing</strong>. Slide right to block the path to the hoop!"
+        },
+        {
+          id: "round-center",
+          wingLabel: "Center (Top of Key)",
+          targetLane: "center",
+          startLane: "right",
+          attackerCoords: [250, 288],
+          promptHint:
+            "Final possession! The attacker drives to the <strong>Center</strong> top of the key. Guard the middle shield line!"
+        }
+      ];
+
+      // Exact collinear midpoints (t = 0.5) between Attacker and Hoop (250, 68)
+      const defenderLanes = {
+        left: { x: 178, y: 168, label: "Left Lane" },
+        center: { x: 250, y: 178, label: "Middle Lane" },
+        right: { x: 322, y: 168, label: "Right Lane" }
+      };
+
+      const laneOrder = ["left", "center", "right"];
+      const shieldLine = document.getElementById("shield-line");
+      const defAttacker = document.getElementById("def-attacker");
+      const defYou = document.getElementById("def-you");
+      const defYouRing = document.getElementById("def-you-ring");
+
+      function updateDefenseCourtSvg(isInitialPlacement, shouldAnnounce) {
+        const round = defenseRounds[defRoundIndex];
+        const coords = defenderLanes[currentLane];
+        const [ax, ay] = round.attackerCoords;
+
+        setTransform(defAttacker, ax, ay);
+        shieldLine.setAttribute("x1", String(ax));
+        shieldLine.setAttribute("y1", String(ay));
+        shieldLine.setAttribute("x2", "250");
+        shieldLine.setAttribute("y2", "68");
+        setTransform(defYou, coords.x, coords.y);
+
+        const isLockdown = currentLane === round.targetLane;
+
+        if (isLockdown) {
+          defRoundLocked = true;
+          shieldLine.setAttribute("stroke", "#15803d");
+          shieldLine.setAttribute("stroke-width", "4.5");
+          shieldLine.removeAttribute("stroke-dasharray");
+
+          defYouRing.setAttribute("stroke", "#15803d");
+          defYouRing.setAttribute("fill", "#15803d");
+          defYouRing.removeAttribute("stroke-dasharray");
+
+          courtStatusPill.textContent = "Lockdown Defense! ✓";
+          courtStatusPill.className =
+            "px-2.5 py-0.5 rounded-[4px] bg-[#f0fdf4] border border-[#15803d] text-[#15803d]";
+
+          if (!defenseRoundsSolved.has(round.id)) {
+            defenseRoundsSolved.add(round.id);
+            if (defenseRoundsSolved.size === defenseRounds.length) {
+              completedTopics.add("defense-drill");
+            }
+            awardXP(10);
+            if (xp >= MAX_XP) {
+              window.BasketballCamp.playFanfare();
+            } else {
+              window.BasketballCamp.playChime();
+            }
+          }
+
+          if (shouldAnnounce) {
+            window.BasketballCamp.announce(
+              `Lockdown Defense! You stood directly on the Ball-You-Hoop line and cut off the ${round.wingLabel} driving lane.`
+            );
+          }
+        } else {
+          shieldLine.setAttribute("stroke", "#dc2626");
+          shieldLine.setAttribute("stroke-width", "3.5");
+          shieldLine.setAttribute("stroke-dasharray", "9,6");
+
+          defYouRing.setAttribute("stroke", "#2563eb");
+          defYouRing.setAttribute("fill", "#2563eb");
+          defYouRing.setAttribute("stroke-dasharray", "4,3");
+
+          courtStatusPill.textContent = "Hoop Unprotected";
+          courtStatusPill.className =
+            "px-2.5 py-0.5 rounded-[4px] bg-[#fef2f2] border border-[#dc2626] text-[#b91c1c]";
+
+          if (!isInitialPlacement) {
+            window.BasketballCamp.playClick();
+            if (shouldAnnounce) {
+              window.BasketballCamp.announce(
+                `Moved to ${coords.label}. The dashed line to the hoop is still open. Slide toward the ${round.wingLabel}.`
+              );
+            }
+          } else if (shouldAnnounce) {
+            window.BasketballCamp.announce(
+              `Round ${defRoundIndex + 1} of 3. Attacker is on the ${round.wingLabel}.`
+            );
+          }
+        }
+      }
+
+      function renderDefenseMode(topic, isInitialPlacement, shouldAnnounce) {
+        layerSkillDiagram.classList.add("hidden");
+        layerSpacingGame.classList.add("hidden");
+        layerDefenseGame.classList.remove("hidden");
+        courtFocusBox.setAttribute("tabindex", "0");
+
+        updateDefenseCourtSvg(isInitialPlacement, shouldAnnounce);
+        renderTabs();
+
+        const round = defenseRounds[defRoundIndex];
+        const coords = defenderLanes[currentLane];
+        const isLockdown = currentLane === round.targetLane;
+        const isLastRound = defRoundIndex === defenseRounds.length - 1;
+        const solvedCount = defenseRoundsSolved.size;
+
+        let feedbackClass = "callout-neutral";
+        let feedbackHtml = round.promptHint;
+
+        if (isLockdown) {
+          feedbackClass = "callout-lockdown";
+          feedbackHtml = `<strong>Lockdown Defense! ✓</strong> You stood directly on the <strong>Ball–You–Hoop</strong> line and cut off the ${round.wingLabel} driving lane.`;
+        } else if (!isInitialPlacement) {
+          feedbackClass = "callout-warning";
+          feedbackHtml = `<strong>Lane Still Open!</strong> You slid to the ${coords.label}, but the attacker is on the <strong>${round.wingLabel}</strong>. Move onto the dashed line!`;
+        }
+
+        rightPanelStage.innerHTML = `
+          <article class="surface-muted space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${topic.badgeClass}">
+                Round ${defRoundIndex + 1} of ${defenseRounds.length}
+              </span>
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${
+                solvedCount === defenseRounds.length
+                  ? "bg-[#111111] text-white"
+                  : "bg-white border border-[#111111] text-[#111111]"
+              }">
+                Rounds Won: ${solvedCount} / 3 (+10 XP ea)
+              </span>
+            </div>
+
+            <div class="space-y-1.5">
+              <h2>${topic.title}</h2>
+              <p class="text-sm text-[#111111]">
+                Keep <strong>YOU</strong> on the dashed shield line between the <strong>Attacker</strong> and the <strong>Hoop</strong>. Tap a button or press <kbd class="px-1.5 py-0.5 text-xs font-bold bg-white border border-[#111111] rounded-[4px]">←</kbd> / <kbd class="px-1.5 py-0.5 text-xs font-bold bg-white border border-[#111111] rounded-[4px]">→</kbd>.
+              </p>
+            </div>
+
+            <!-- Slide Left / Guard Middle / Slide Right Buttons -->
+            <div class="grid grid-cols-3 gap-2" role="group" aria-label="Defensive Slide Position">
+              <button type="button" data-lane="left" class="btn-slide" aria-pressed="${currentLane === "left"}" ${defRoundLocked ? "disabled" : ""}>
+                ← Left
+              </button>
+              <button type="button" data-lane="center" class="btn-slide" aria-pressed="${currentLane === "center"}" ${defRoundLocked ? "disabled" : ""}>
+                Middle
+              </button>
+              <button type="button" data-lane="right" class="btn-slide" aria-pressed="${currentLane === "right"}" ${defRoundLocked ? "disabled" : ""}>
+                Right →
+              </button>
+            </div>
+
+            <!-- Round Feedback & Next Action -->
+            <div class="${feedbackClass} space-y-3 text-sm">
+              <p>${feedbackHtml}</p>
+              ${
+                isLockdown
+                  ? `<div>
+                      <button id="def-next-btn" type="button" class="btn-primary w-full justify-center py-2.5 text-sm">
+                        ${isLastRound ? "↺ Play Defense Drill Again" : `Next Round (${defRoundIndex + 2} of 3) →`}
+                      </button>
+                    </div>`
+                  : ""
+              }
+            </div>
+          </article>
+        `;
+
+        rightPanelStage.querySelectorAll(".btn-slide").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (defRoundLocked) return;
+            currentLane = btn.dataset.lane;
+            renderDefenseMode(topic, false, true);
+          });
+        });
+
+        const nextBtn = document.getElementById("def-next-btn");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            window.BasketballCamp.playClick();
+            defRoundIndex = defRoundIndex < defenseRounds.length - 1 ? defRoundIndex + 1 : 0;
+            defRoundLocked = false;
+            currentLane = defenseRounds[defRoundIndex].startLane;
+            renderDefenseMode(topic, true, true);
+          });
+        }
+      }
+
+      // --- Master Topic Router ---
+      function renderActiveTopic(shouldAnnounce) {
+        const topic = topics[activeTopicIndex];
+        if (topic.type === "skill") {
+          renderSkillMode(topic, shouldAnnounce);
+        } else if (topic.type === "spacing") {
+          renderSpacingMode(topic, shouldAnnounce);
+        } else if (topic.type === "defense") {
+          defRoundLocked = false;
+          currentLane = defenseRounds[defRoundIndex].startLane;
+          renderDefenseMode(topic, true, shouldAnnounce);
+        }
+      }
+
+      // --- Keyboard ArrowLeft / ArrowRight Support when Defense Drill is Active ---
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
+
+        const topic = topics[activeTopicIndex];
+        if (!topic || topic.type !== "defense" || defRoundLocked) return;
+
+        e.preventDefault();
+        const idx = laneOrder.indexOf(currentLane);
+        if (e.key === "ArrowLeft") {
+          currentLane = laneOrder[Math.max(0, idx - 1)];
+        } else {
+          currentLane = laneOrder[Math.min(laneOrder.length - 1, idx + 1)];
+        }
+        renderDefenseMode(topic, false, true);
+      });
+
+      // Initialize Topic 1 (Triple Threat — Bird's-Eye View)
+      renderActiveTopic(false);
+    });
+  </script>
+</body>
+</html>

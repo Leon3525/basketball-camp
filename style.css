@@ -1,0 +1,1011 @@
+/* =========================================================
+   Basketball Fundamentals — Unified Minimalist Stylesheet
+   File: style.css | Max Width: 1200px | Standard 16px Scale
+   (c) 2026 Leon Hayes. All rights reserved.
+   ========================================================= */
+
+:root {
+  /* Monochrome Minimalist Foundation */
+  --bg-page: #ffffff;
+  --bg-surface: #f5f5f7;
+  --bg-elevated: #ffffff;
+  --ink-primary: #111111;
+  --ink-secondary: #4b5563;
+  --ink-inverse: #ffffff;
+  --border-subtle: #d4d4d8;
+  --border-strong: #111111;
+
+  /* Pale Maple Hardwood Court Fill */
+  --court-wood: #fef3c7;
+  --court-wood-soft: #fffbeb;
+
+  /* Intentional Team, Ball & Status Accents */
+  --team-blue: #2563eb;
+  --team-blue-dark: #1d4ed8;
+  --team-blue-soft: #eff6ff;
+  --opp-red: #dc2626;
+  --opp-red-dark: #b91c1c;
+  --opp-red-soft: #fef2f2;
+  --ball-orange: #f97316;
+  --ball-orange-soft: #fff7ed;
+  --ok-green: #15803d;
+  --ok-green-soft: #f0fdf4;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  padding: 16px 14px 36px;
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem; /* 16px */
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 640px) {
+  body {
+    padding: 24px 20px 40px;
+  }
+}
+
+.app-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* =========================================================
+   Typography Hierarchy (Clear Prompt > Option Scale)
+   ========================================================= */
+h1 {
+  font-size: 1.5rem; /* 24px on mobile */
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  h1 {
+    font-size: 1.85rem; /* ~29.6px on tablet/desktop */
+  }
+}
+
+h2 {
+  font-size: 1.15rem; /* 18.4px on mobile — prominent question/section prompt */
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  h2 {
+    font-size: 1.25rem; /* 20px on tablet/desktop */
+  }
+}
+
+h3,
+.card-title {
+  font-size: 1.0625rem; /* 17px */
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin: 0;
+}
+
+p,
+li {
+  font-size: 0.96875rem; /* 15.5px */
+  line-height: 1.55;
+  margin: 0;
+}
+
+.header-directions {
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.label-kicker {
+  font-size: 0.75rem; /* 12px */
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+}
+
+/* =========================================================
+   Minimalist Containers & Side-by-Side Responsive Grids
+   ========================================================= */
+.card-panel {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.surface-muted {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+
+@media (min-width: 640px) {
+  .card-panel {
+    padding: 22px 24px;
+  }
+
+  .surface-muted {
+    padding: 20px;
+  }
+}
+
+/* Wide Court Left (Full-Court / Playbook) + Controls Right */
+.court-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+/* Half-Court Left + Controls/Dialogue Right */
+.court-split-even {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 880px) {
+  .court-split {
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .court-split-even {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .sticky-court {
+    position: sticky;
+    top: 20px;
+  }
+}
+
+/* =========================================================
+   Top Navigation & Interactive Buttons (48px Mobile Targets)
+   ========================================================= */
+.btn-outline-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 0.8125rem; /* 13px */
+  font-weight: 700;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-outline-nav:hover {
+  background: var(--bg-surface);
+}
+
+.btn-minimal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-minimal:hover:not(:disabled) {
+  background: var(--bg-surface);
+}
+
+.btn-minimal.is-primary,
+.btn-minimal[aria-pressed="true"] {
+  background: var(--ink-primary);
+  color: var(--ink-inverse);
+}
+
+.btn-minimal:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--ink-primary);
+  background: var(--ink-primary);
+  color: var(--ink-inverse);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #27272a;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--ink-primary);
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-surface);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-sound {
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-sound:hover {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+}
+
+/* Color-Coded Team Toggles (Module 1A) */
+.btn-toggle-blue,
+.btn-toggle-red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--team-blue);
+  background: var(--team-blue-soft);
+  color: var(--team-blue-dark);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-toggle-blue:hover {
+  background: #dbeafe;
+}
+
+.btn-toggle-blue[aria-pressed="true"] {
+  background: var(--team-blue);
+  color: var(--ink-inverse);
+  border-color: var(--team-blue-dark);
+}
+
+.btn-toggle-red {
+  border-color: var(--opp-red);
+  background: var(--opp-red-soft);
+  color: var(--opp-red-dark);
+}
+
+.btn-toggle-red:hover {
+  background: #fee2e2;
+}
+
+.btn-toggle-red[aria-pressed="true"] {
+  background: var(--opp-red);
+  color: var(--ink-inverse);
+  border-color: var(--opp-red-dark);
+}
+
+/* Quiz & Assessment Choice Buttons (Subordinate to H2 Prompt) */
+.btn-choice,
+.btn-option,
+.btn-decision,
+.btn-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.95rem; /* ~15.2px — subordinate to 19–20px question prompt */
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-option {
+  width: auto;
+  display: inline-flex;
+}
+
+.btn-choice:hover:not(:disabled),
+.btn-option:hover:not(:disabled),
+.btn-decision:hover:not(:disabled),
+.btn-action:hover:not(:disabled) {
+  background: var(--bg-surface);
+}
+
+.btn-choice:disabled,
+.btn-option:disabled,
+.btn-decision:disabled,
+.btn-action:disabled {
+  cursor: default;
+}
+
+.btn-choice.is-correct,
+.btn-option.is-correct,
+.btn-decision.is-correct,
+.btn-action.is-correct {
+  background: var(--ok-green-soft);
+  border: 2px solid var(--ok-green);
+  color: #14532d;
+}
+
+.btn-choice.is-wrong,
+.btn-option.is-wrong,
+.btn-decision.is-wrong,
+.btn-action.is-wrong {
+  background: var(--opp-red-soft);
+  border: 2px solid var(--opp-red);
+  color: #7f1d1d;
+}
+
+.btn-choice.is-dimmed,
+.btn-option.is-dimmed,
+.btn-decision.is-dimmed,
+.btn-action.is-dimmed {
+  opacity: 0.52;
+  border-color: var(--border-subtle);
+}
+
+/* Synchronized Zone Pills (Module 2A & 4A) */
+.zone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.zone-pill:hover {
+  background: var(--bg-surface);
+}
+
+.zone-pill.is-discovered:not([aria-pressed="true"]) {
+  background: var(--bg-surface);
+  border-color: #71717a;
+}
+
+.zone-pill[aria-pressed="true"] {
+  background: var(--ink-primary);
+  color: var(--ink-inverse);
+  border-color: var(--ink-primary);
+}
+
+/* Certificate Live Name Input */
+.name-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--ink-primary);
+  background: #ffffff;
+  color: var(--ink-primary);
+}
+
+/* High-Contrast Keyboard Focus Ring */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 3px solid var(--ink-primary);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   XP Progress Bar & Global Course XP Pill
+   ========================================================= */
+.xp-track {
+  width: 105px;
+  height: 8px;
+  background: #e4e4e7;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #d4d4d8;
+}
+
+.xp-fill {
+  height: 100%;
+  width: 0%;
+  background: #111111;
+  transition: width 0.35s ease;
+}
+
+.course-xp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+/* =========================================================
+   3D Flip Card Mechanics (Module 1B)
+   ========================================================= */
+.flip-card {
+  display: block;
+  width: 100%;
+  min-height: 245px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  perspective: 1000px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 245px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.flip-card.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card-front,
+.flip-card-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.flip-card-front {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  color: var(--ink-primary);
+  transition: background-color 0.15s ease;
+}
+
+.flip-card:hover .flip-card-front {
+  background: #ececef;
+}
+
+.flip-card.is-flipped .flip-card-front {
+  pointer-events: none;
+}
+
+.flip-card-back {
+  background: var(--ink-primary);
+  border: 1.5px solid var(--border-strong);
+  color: var(--ink-inverse);
+  transform: rotateY(180deg);
+  pointer-events: none;
+}
+
+.flip-card.is-flipped .flip-card-back {
+  pointer-events: auto;
+}
+
+.ref-rule-box {
+  background: #222225;
+  border: 1px solid #3f3f46;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #f4f4f5;
+}
+
+/* =========================================================
+   SVG Court Actors & Interactive Hotspots
+   ========================================================= */
+.svg-smooth,
+.svg-actor {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.court-hotspot {
+  cursor: pointer;
+  transition: fill 0.18s ease, stroke 0.18s ease, opacity 0.18s ease;
+}
+
+.court-hotspot.is-disabled {
+  cursor: default;
+  pointer-events: none;
+}
+
+.court-hotspot:not(.is-disabled):hover .hotspot-surface,
+.court-hotspot:not(.is-disabled):focus-visible .hotspot-surface {
+  fill: #2563eb;
+  fill-opacity: 0.14;
+}
+
+.court-hotspot.is-active .hotspot-surface {
+  fill: #2563eb;
+  fill-opacity: 0.22;
+  stroke: #2563eb;
+  stroke-width: 3.5px;
+}
+
+.court-hotspot.is-boundary:not(.is-disabled):hover .hotspot-surface,
+.court-hotspot.is-boundary:not(.is-disabled):focus-visible .hotspot-surface {
+  fill: #dc2626;
+  fill-opacity: 0.18;
+}
+
+.court-hotspot.is-boundary.is-active .hotspot-surface {
+  fill: #dc2626;
+  fill-opacity: 0.28;
+  stroke: #dc2626;
+  stroke-width: 3px;
+}
+
+.court-hotspot.is-hoop:not(.is-disabled):hover .hotspot-surface,
+.court-hotspot.is-hoop:not(.is-disabled):focus-visible .hotspot-surface {
+  fill: #f97316;
+  fill-opacity: 0.18;
+}
+
+.court-hotspot.is-hoop.is-active .hotspot-surface {
+  fill: #f97316;
+  fill-opacity: 0.26;
+  stroke: #f97316;
+  stroke-width: 3px;
+}
+
+.court-hotspot.is-target-correct .hotspot-surface {
+  fill: #15803d !important;
+  fill-opacity: 0.25 !important;
+  stroke: #15803d !important;
+  stroke-width: 3.5px !important;
+}
+
+.court-hotspot.is-target-wrong .hotspot-surface {
+  fill: #dc2626 !important;
+  fill-opacity: 0.24 !important;
+  stroke: #dc2626 !important;
+  stroke-width: 3.5px !important;
+}
+
+/* =========================================================
+   Semantic Badges & Feedback Banners
+   ========================================================= */
+.tag-blue,
+.badge-blue {
+  background: var(--team-blue-soft);
+  color: var(--team-blue-dark);
+  border: 1.5px solid var(--team-blue);
+}
+
+.tag-red,
+.badge-red {
+  background: var(--opp-red-soft);
+  color: var(--opp-red-dark);
+  border: 1.5px solid var(--opp-red);
+}
+
+.tag-neutral {
+  background: #ffffff;
+  color: var(--ink-primary);
+  border: 1.5px solid var(--ink-primary);
+}
+
+.badge-orange {
+  background: var(--ball-orange-soft);
+  color: #c2410c;
+  border: 1.5px solid var(--ball-orange);
+}
+
+.badge-black {
+  background: #111111;
+  color: #ffffff;
+  border: 1.5px solid #111111;
+}
+
+.banner-offense {
+  background: var(--team-blue-soft);
+  color: var(--ink-primary);
+  border: 2px solid var(--team-blue);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+}
+
+.banner-defense {
+  background: var(--opp-red-soft);
+  color: var(--ink-primary);
+  border: 2px solid var(--opp-red);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+}
+
+.feedback-correct {
+  background: var(--ok-green-soft);
+  border: 2px solid var(--ok-green);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  color: var(--ink-primary);
+}
+
+.feedback-wrong {
+  background: var(--opp-red-soft);
+  border: 2px solid var(--opp-red);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  color: var(--ink-primary);
+}
+
+/* =========================================================
+   Course Navigation & Copyright Footer
+   ========================================================= */
+.course-footer {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.site-copyright {
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--ink-secondary);
+  padding: 6px 0;
+}
+
+.site-copyright a {
+  color: var(--ink-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-copyright a:hover {
+  color: var(--team-blue-dark);
+}
+
+/* =========================================================
+   Official Monochrome Certificate & Print Rules
+   ========================================================= */
+.certificate-frame {
+  background: #ffffff;
+  border: 2.5px solid #111111;
+  border-radius: var(--radius-md);
+  padding: 10px;
+}
+
+.certificate-inner {
+  border: 1.5px solid #111111;
+  border-radius: var(--radius-sm);
+  padding: 28px 24px;
+  background: #ffffff;
+  color: #111111;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 0.5in;
+  }
+
+  body {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .no-print,
+  .course-footer {
+    display: none !important;
+  }
+
+  .app-shell {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .card-panel {
+    border: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  #printable-certificate,
+  #certificate-card {
+    width: 100% !important;
+    margin: 0 auto !important;
+    border: 3px solid #111111 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+}
+
+    /* Component-Specific Controls for Spacing Toggle & Defense Mini-Game */
+    .btn-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 4px;
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      color: #111111;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-toggle:hover:not([aria-pressed="true"]) {
+      background: #f5f5f7;
+    }
+
+    .btn-toggle[aria-pressed="true"] {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .btn-slide {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 12px 10px;
+      border-radius: 4px;
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      color: #111111;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-slide:hover:not(:disabled) {
+      background: #f5f5f7;
+    }
+
+    .btn-slide[aria-pressed="true"] {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .btn-slide:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .passing-lanes-group {
+      transition: opacity 0.35s ease;
+    }
+
+    .callout-neutral {
+      background: #ffffff;
+      border: 1.5px solid #111111;
+      border-radius: 4px;
+      padding: 14px 16px;
+    }
+
+    .callout-lockdown {
+      background: #f0fdf4;
+      border: 2px solid #15803d;
+      border-radius: 4px;
+      padding: 14px 16px;
+      color: #111111;
+    }
+
+    .callout-warning {
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+      border-radius: 4px;
+      padding: 14px 16px;
+      color: #111111;
+    }
+
+    /* Component-Specific Styles for Certificate & Secondary Export Action */
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 4px;
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      color: #111111;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #f5f5f7;
+    }
+
+    .name-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1.055rem;
+      font-weight: 600;
+      padding: 12px 14px;
+      border-radius: 4px;
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      color: #111111;
+    }
+
+    .name-input:focus-visible {
+      outline: 3px solid #111111;
+      outline-offset: 3px;
+    }
+
+    /* Crisp Monochrome Official Certificate */
+    .certificate-frame {
+      background: #ffffff;
+      border: 2.5px solid #111111;
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .certificate-inner {
+      border: 1.5px solid #111111;
+      border-radius: 4px;
+      padding: 32px 28px;
+      background: #ffffff;
+      color: #111111;
+    }
+
+    /* =========================================================
+       PRINT STYLES — Output ONLY the Clean Monochrome Certificate
+       ========================================================= */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0.5in;
+      }
+
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .app-shell {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+
+      .card-panel {
+        border: none !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+
+      #printable-certificate {
+        width: 100% !important;
+        margin: 0 auto !important;
+        page-break-inside: avoid;
+      }
+    }

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 4 Check: Coach's Huddle &amp; All-Star Certificate</title>
+  <script src="../tailwind-cdn/js/tailwind.cdn.min.js"></script>
+  <link rel="stylesheet" href="../style.css" />
+ 
+</head>
+<body>
+  <!-- Screen-Reader Live Region -->
+  <div id="sr-announcer" class="sr-only no-print" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="app-shell space-y-5">
+    <!-- Unified Top Header: Navigation, Status, Title & Directions (Hidden when printing) -->
+    <header class="card-panel no-print space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="top-nav-group flex flex-wrap items-center gap-2.5">
+          <span class="label-kicker">Module 4 • Asset 4B</span>
+          <span id="question-counter" class="text-xs sm:text-sm font-bold px-2.5 py-1 border-[1.5px] border-[#111111] rounded-[4px] bg-[#f5f5f7]">
+            Question 1 of 5
+          </span>
+          <span id="score-counter" class="text-xs sm:text-sm font-bold px-2.5 py-1 border-[1.5px] border-[#d4d4d8] rounded-[4px] bg-white">
+            Score: 0 / 5
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2" aria-label="Experience Points Progress">
+            <span id="xp-label" class="text-xs sm:text-sm font-bold tracking-tight">0 / 100 XP</span>
+            <div id="xp-progressbar" class="xp-track" role="progressbar" aria-label="XP Earned" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="xp-fill" class="xp-fill"></div>
+            </div>
+          </div>
+
+          <button id="sound-toggle" type="button" class="btn-sound" aria-pressed="true">
+            Sound: On
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1 pt-2.5 border-t border-[#d4d4d8]">
+        <h1 id="huddle-title">Module 4 Check: Coach's Huddle &amp; All-Star Certificate</h1>
+        <p class="header-directions">
+          Answer all 5 team-play and sportsmanship questions (<strong>+20 XP</strong> each) to unlock and print your Official Game-Day Ready Certificate.
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Assessment & Certificate Shell -->
+    <section class="card-panel" aria-labelledby="huddle-title">
+      <!-- Dynamic Stage (Quiz Questions -> Printable & Exportable Certificate) -->
+      <div id="huddle-stage"></div>
+    </section>
+  </main>
+
+  <script src="../script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ACTIVITY_ID = "4b";
+      const XP_PER_QUESTION = 20;
+
+      // --- Fisher-Yates Array Shuffle ---
+      function shuffleArray(items) {
+        const copy = [...items];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // --- 5 Coach's Huddle Questions (Pale Hardwood Court Mini-Diagrams) ---
+      const huddleQuestions = [
+        {
+          id: "spacing",
+          kicker: "Question 1 • Offensive Spacing",
+          prompt: "Your teammate has the basketball at the top of the key, and defenders are watching them. Where should you move?",
+          diagramSvg: `
+            <svg viewBox="0 0 540 105" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Diagram showing a teammate with the orange basketball at the top and open passing lanes to the wings">
+              <rect x="8" y="8" width="524" height="89" fill="#fef3c7" />
+              <circle cx="270" cy="70" r="15" fill="#2563eb" />
+              <text x="270" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">#1</text>
+              <circle cx="288" cy="63" r="7" fill="#f97316" stroke="#111111" stroke-width="1.8" />
+              <line x1="252" y1="66" x2="132" y2="44" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,4" />
+              <line x1="288" y1="66" x2="408" y2="44" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,4" />
+              <circle cx="112" cy="40" r="15" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" />
+              <text x="112" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">YOU</text>
+              <circle cx="428" cy="40" r="15" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" />
+              <text x="428" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">#3</text>
+            </svg>
+          `,
+          options: [
+            "Spread out to an open wing or corner to create a clean passing lane",
+            "Run right next to your teammate so everyone crowds around the ball",
+            "Stand still directly behind a defender where your teammate cannot pass"
+          ],
+          answer: "Spread out to an open wing or corner to create a clean passing lane",
+          explanation: "Pro spacing spreads defenders out across the court and opens clear passing lanes for your teammate."
+        },
+        {
+          id: "man-to-man",
+          kicker: "Question 2 • Man-to-Man Defense",
+          prompt: "In man-to-man defense, what is the golden rule for positioning your body?",
+          diagramSvg: `
+            <svg viewBox="0 0 540 105" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Diagram showing Ball, You in a blue circle, and the Hoop lined up in a straight shield">
+              <rect x="8" y="8" width="524" height="89" fill="#fef3c7" />
+              <line x1="125" y1="52" x2="425" y2="52" stroke="#15803d" stroke-width="3" />
+              <line x1="114" y1="41" x2="136" y2="63" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="136" y1="41" x2="114" y2="63" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="144" cy="40" r="7" fill="#f97316" stroke="#111111" stroke-width="1.8" />
+              <text x="125" y="82" text-anchor="middle" font-size="10" font-weight="800" fill="#b91c1c">BALL</text>
+              <circle cx="275" cy="52" r="16" fill="#2563eb" />
+              <text x="275" y="56" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">YOU</text>
+              <text x="275" y="82" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">YOU</text>
+              <circle cx="425" cy="52" r="12" fill="#ffffff" stroke="#f97316" stroke-width="3.5" />
+              <text x="425" y="82" text-anchor="middle" font-size="10" font-weight="800" fill="#111111">HOOP</text>
+            </svg>
+          `,
+          options: [
+            "Stay on the Ball–You–Hoop line between your player and the basket",
+            "Stand right under the hoop and let your player shoot wide-open shots",
+            "Chase only the basketball and leave your assigned player all alone"
+          ],
+          answer: "Stay on the Ball–You–Hoop line between your player and the basket",
+          explanation: "Staying on the Ball–You–Hoop shield line blocks your player's path to the basket while letting you see both the ball and your assignment."
+        },
+        {
+          id: "hustle-back",
+          kicker: "Question 3 • Transition Hustle",
+          prompt: "Your team shoots, the ball bounces off the rim, and the other team grabs the rebound. What should you do immediately?",
+          diagramSvg: `
+            <svg viewBox="0 0 540 105" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Diagram showing your blue team sprinting back to protect your hoop after a missed shot">
+              <rect x="8" y="8" width="524" height="89" fill="#fef3c7" />
+              <circle cx="85" cy="52" r="12" fill="#ffffff" stroke="#f97316" stroke-width="3.5" />
+              <text x="85" y="82" text-anchor="middle" font-size="10" font-weight="800" fill="#111111">OUR HOOP</text>
+              <line x1="340" y1="52" x2="165" y2="52" stroke="#2563eb" stroke-width="3.5" />
+              <polygon points="150,52 168,42 168,62" fill="#2563eb" />
+              <circle cx="365" cy="52" r="16" fill="#2563eb" />
+              <text x="365" y="56" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">YOU</text>
+              <text x="255" y="38" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8">SPRINT BACK ON DEFENSE</text>
+            </svg>
+          `,
+          options: [
+            "Sprint back to protect your hoop so the other team cannot get an easy layup",
+            "Stand at the other end of the court and watch them run past you",
+            "Stop playing to complain about the missed shot"
+          ],
+          answer: "Sprint back to protect your hoop so the other team cannot get an easy layup",
+          explanation: "Hustling back right after a missed shot stops fast breaks and gets your defense set before the other team can score."
+        },
+        {
+          id: "coach-whistle",
+          kicker: "Question 4 • Practice Habits",
+          prompt: "During practice, Coach blows the whistle while you are dribbling the basketball. What is the All-Star response?",
+          diagramSvg: `
+            <svg viewBox="0 0 540 105" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Diagram showing a player holding the orange basketball still with eyes on Coach when the whistle blows">
+              <rect x="8" y="8" width="524" height="89" fill="#fef3c7" />
+              <circle cx="185" cy="52" r="16" fill="#2563eb" />
+              <text x="185" y="56" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">YOU</text>
+              <circle cx="206" cy="56" r="7.5" fill="#f97316" stroke="#111111" stroke-width="1.8" />
+              <line x1="226" y1="52" x2="318" y2="52" stroke="#111111" stroke-width="2" stroke-dasharray="5,4" />
+              <rect x="330" y="32" width="110" height="40" rx="4" fill="#ffffff" stroke="#111111" stroke-width="1.5" />
+              <text x="385" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#111111">EYES ON COACH</text>
+            </svg>
+          `,
+          options: [
+            "Stop dribbling immediately, hold the ball still at your hip, and look at Coach",
+            "Keep dribbling around the court and take one more long shot",
+            "Bounce the ball loudly while Coach is explaining the next drill"
+          ],
+          answer: "Stop dribbling immediately, hold the ball still at your hip, and look at Coach",
+          explanation: "Holding the ball still with your eyes on Coach shows respect, keeps everyone safe, and gives your team more time to play."
+        },
+        {
+          id: "encourage",
+          kicker: "Question 5 • Team Sportsmanship",
+          prompt: "A teammate misses an open layup and looks frustrated running back on defense. How do you lift them up?",
+          diagramSvg: `
+            <svg viewBox="0 0 540 105" class="w-full h-auto block bg-white border border-[#d4d4d8] rounded-[4px]" role="img" aria-label="Diagram showing two blue teammates encouraging each other with a high five">
+              <rect x="8" y="8" width="524" height="89" fill="#fef3c7" />
+              <circle cx="215" cy="52" r="16" fill="#2563eb" />
+              <text x="215" y="56" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">YOU</text>
+              <circle cx="325" cy="52" r="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" />
+              <text x="325" y="56" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">#2</text>
+              <rect x="242" y="38" width="56" height="26" rx="4" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5" />
+              <text x="270" y="55" text-anchor="middle" font-size="10" font-weight="800" fill="#14532d">HIGH-5</text>
+            </svg>
+          `,
+          options: [
+            "Give them a quick high-five and say, 'Great look—keep shooting!'",
+            "Throw your hands in the air and groan so everyone sees you are upset",
+            "Tell them not to shoot the ball for the rest of the game"
+          ],
+          answer: "Give them a quick high-five and say, 'Great look—keep shooting!'",
+          explanation: "Positive encouragement builds confidence and keeps your whole team playing hard together—even after a miss."
+        }
+      ];
+
+      const MAX_XP = huddleQuestions.length * XP_PER_QUESTION; // 100 XP
+
+      // Initialize Shared Course Engine
+      window.BasketballCamp.init({
+        activityId: ACTIVITY_ID,
+        maxXP: MAX_XP
+      });
+
+      // --- DOM References ---
+      const huddleStage = document.getElementById("huddle-stage");
+      const questionCounter = document.getElementById("question-counter");
+      const scoreCounter = document.getElementById("score-counter");
+      const xpLabel = document.getElementById("xp-label");
+      const xpFill = document.getElementById("xp-fill");
+      const xpProgressbar = document.getElementById("xp-progressbar");
+
+      // --- State ---
+      let currentIndex = 0;
+      let score = 0;
+      let questionLocked = false;
+
+      function updateHeader() {
+        const xp = score * XP_PER_QUESTION;
+        scoreCounter.textContent = `Score: ${score} / ${huddleQuestions.length}`;
+        xpLabel.textContent = `${xp} / ${MAX_XP} XP`;
+        xpFill.style.width = `${(xp / MAX_XP) * 100}%`;
+        xpProgressbar.setAttribute("aria-valuenow", String(xp));
+
+        if (xp > 0) {
+          window.BasketballCamp.setActivityXP(ACTIVITY_ID, xp, MAX_XP);
+        }
+      }
+
+      function formatTodayDate() {
+        try {
+          return new Date().toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+          });
+        } catch (err) {
+          return "2026 Season";
+        }
+      }
+
+      // --- High-Resolution Monochrome PNG Certificate Exporter ---
+      function downloadCertificatePNG(recipientName, dateString, finalScore, totalQuestions, earnedXP) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1600;
+        canvas.height = 1120;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const fontStack = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif';
+
+        // White Background
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Outer Frame (2.5px scaled) & Inner Frame (1.5px scaled)
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 5;
+        ctx.strokeRect(48, 48, 1504, 1024);
+
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(68, 68, 1464, 984);
+
+        // Basketball Emblem at Top Center
+        const cx = 800;
+        const cy = 165;
+        const r = 46;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy);
+        ctx.lineTo(cx + r, cy);
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx, cy + r);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.9, cy, r * 0.85, -0.72, 0.72);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx + r * 0.9, cy, r * 0.85, Math.PI - 0.72, Math.PI + 0.72);
+        ctx.stroke();
+
+        // Kicker & Main Title
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#4b5563";
+        ctx.font = `700 22px ${fontStack}`;
+        ctx.fillText("BASKETBALL FUNDAMENTALS  •  MODULES 1–4", 800, 265);
+
+        ctx.fillStyle = "#111111";
+        ctx.font = `700 46px ${fontStack}`;
+        ctx.fillText("OFFICIAL GAME-DAY READY CERTIFICATE", 800, 325);
+
+        // "This Certifies That" & Recipient Name
+        ctx.fillStyle = "#4b5563";
+        ctx.font = `700 22px ${fontStack}`;
+        ctx.fillText("THIS CERTIFIES THAT", 800, 410);
+
+        ctx.fillStyle = "#111111";
+        ctx.font = `700 56px ${fontStack}`;
+        ctx.fillText(recipientName, 800, 490);
+
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(440, 514);
+        ctx.lineTo(1160, 514);
+        ctx.stroke();
+
+        // Body Copy
+        ctx.font = `400 25px ${fontStack}`;
+        ctx.fillText(
+          "Has successfully completed the College View Basketball Fundamentals Training Camp—demonstrating mastery of court rules,",
+          800,
+          580
+        );
+        ctx.fillText(
+          "scoring zones, ball-handling, pro spacing, man-to-man defense, and team sportsmanship.",
+          800,
+          618
+        );
+
+        // 4 Completed Module Boxes
+        const modules = [
+          { mod: "MODULE 1 ✓", title: "Rules & Calls" },
+          { mod: "MODULE 2 ✓", title: "Court & Points" },
+          { mod: "MODULE 3 ✓", title: "Dribble & Pass" },
+          { mod: "MODULE 4 ✓", title: "Spacing & Defense" }
+        ];
+
+        const boxW = 285;
+        const boxH = 104;
+        const gap = 24;
+        const startX = (1600 - (boxW * 4 + gap * 3)) / 2;
+        const boxY = 678;
+
+        modules.forEach((m, idx) => {
+          const bx = startX + idx * (boxW + gap);
+          ctx.fillStyle = "#f5f5f7";
+          ctx.fillRect(bx, boxY, boxW, boxH);
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(bx, boxY, boxW, boxH);
+
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#111111";
+          ctx.font = `700 20px ${fontStack}`;
+          ctx.fillText(m.mod, bx + 22, boxY + 42);
+          ctx.font = `700 24px ${fontStack}`;
+          ctx.fillText(m.title, bx + 22, boxY + 78);
+        });
+
+        // Footer: Date Earned | Score Badge | Head Coach
+        const footerY = 925;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#111111";
+
+        // Left: Date
+        ctx.font = `700 24px ${fontStack}`;
+        ctx.fillText(dateString, 350, footerY);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(200, footerY + 14);
+        ctx.lineTo(500, footerY + 14);
+        ctx.stroke();
+        ctx.fillStyle = "#4b5563";
+        ctx.font = `700 18px ${fontStack}`;
+        ctx.fillText("DATE EARNED", 350, footerY + 44);
+
+        // Center: Score Pill
+        ctx.fillStyle = "#111111";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(615, footerY - 34, 370, 56);
+        ctx.font = `700 21px ${fontStack}`;
+        ctx.fillText(`SCORE: ${finalScore}/${totalQuestions}  •  ${earnedXP} XP`, 800, footerY + 2);
+
+        // Right: Head Coach
+        ctx.font = `700 24px ${fontStack}`;
+        ctx.fillText("Coach Leon", 1250, footerY);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(1100, footerY + 14);
+        ctx.lineTo(1400, footerY + 14);
+        ctx.stroke();
+        ctx.fillStyle = "#4b5563";
+        ctx.font = `700 18px ${fontStack}`;
+        ctx.fillText("VERIFIED GAME-DAY READY", 1250, footerY + 44);
+
+        // Trigger PNG Download
+        const safeSlug = recipientName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "all-star-hooper";
+        const link = document.createElement("a");
+        link.download = `basketball-certificate-${safeSlug}.png`;
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      function renderCertificate() {
+        questionCounter.textContent = "All-Star Graduated ✓";
+        updateHeader();
+        window.BasketballCamp.playFanfare();
+
+        const todayString = formatTodayDate();
+        const earnedXP = score * XP_PER_QUESTION;
+
+        huddleStage.innerHTML = `
+          <div class="space-y-6">
+            <!-- Interactive Controls Bar (Hidden when printing) -->
+            <div class="surface-muted no-print space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-[#111111] text-white rounded-[4px]">
+                  Course Complete • ${score} / ${huddleQuestions.length} Correct (${earnedXP} XP)
+                </span>
+                <button id="retake-quiz-btn" type="button" class="btn-secondary py-2 px-3.5 text-sm">
+                  ↺ Retake Quiz
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-6 space-y-1.5">
+                  <label for="player-name-input" class="block text-sm font-bold text-[#111111]">
+                    Type Your Name on Your Certificate:
+                  </label>
+                  <input
+                    id="player-name-input"
+                    type="text"
+                    maxlength="36"
+                    placeholder="Enter your name (e.g., Jordan)"
+                    class="name-input"
+                  />
+                </div>
+
+                <div class="sm:col-span-3">
+                  <button id="print-cert-btn" type="button" class="btn-primary w-full px-3">
+                    Print Certificate
+                  </button>
+                </div>
+
+                <div class="sm:col-span-3">
+                  <button id="download-cert-btn" type="button" class="btn-secondary w-full px-3">
+                    Download PNG
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Printable Monochrome Certificate -->
+            <article id="printable-certificate" class="certificate-frame" aria-label="Official Game-Day Ready Certificate">
+              <div class="certificate-inner text-center space-y-6">
+                <!-- Minimalist Monochrome Basketball Emblem -->
+                <div class="flex justify-center">
+                  <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+                    <circle cx="28" cy="28" r="24" fill="#ffffff" stroke="#111111" stroke-width="2.5" />
+                    <line x1="4" y1="28" x2="52" y2="28" stroke="#111111" stroke-width="1.8" />
+                    <line x1="28" y1="4" x2="28" y2="52" stroke="#111111" stroke-width="1.8" />
+                    <path d="M 13 9 A 26 26 0 0 1 13 47" fill="none" stroke="#111111" stroke-width="1.8" />
+                    <path d="M 43 9 A 26 26 0 0 0 43 47" fill="none" stroke="#111111" stroke-width="1.8" />
+                  </svg>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="text-xs font-bold uppercase tracking-[0.16em] text-[#4b5563]">
+                    Basketball Fundamentals • Modules 1–4
+                  </div>
+                  <h2 class="text-2xl sm:text-3xl font-bold tracking-tight uppercase text-[#111111]">
+                    Official Game-Day Ready Certificate
+                  </h2>
+                </div>
+
+                <div class="space-y-2 py-2">
+                  <p class="text-sm font-bold uppercase tracking-widest text-[#4b5563]">
+                    This Certifies That
+                  </p>
+                  <div
+                    id="cert-recipient-name"
+                    class="text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] border-b-2 border-[#111111] pb-2 max-w-lg mx-auto min-h-[52px]"
+                  >
+                    All-Star Hooper
+                  </div>
+                </div>
+
+                <p class="max-w-xl mx-auto text-[#111111] leading-relaxed">
+                  Has successfully completed <strong>Basketball Fundamentals</strong>—demonstrating mastery of court rules, scoring zones, ball-handling, pro spacing, man-to-man defense, and team sportsmanship.
+                </p>
+
+                <!-- 4 Completed Skills Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto text-left pt-1">
+                  <div class="border border-[#111111] rounded-[4px] p-2.5 bg-[#f5f5f7]">
+                    <div class="text-xs font-bold uppercase">Module 1 ✓</div>
+                    <div class="text-sm font-bold">Rules &amp; Calls</div>
+                  </div>
+                  <div class="border border-[#111111] rounded-[4px] p-2.5 bg-[#f5f5f7]">
+                    <div class="text-xs font-bold uppercase">Module 2 ✓</div>
+                    <div class="text-sm font-bold">Court &amp; Points</div>
+                  </div>
+                  <div class="border border-[#111111] rounded-[4px] p-2.5 bg-[#f5f5f7]">
+                    <div class="text-xs font-bold uppercase">Module 3 ✓</div>
+                    <div class="text-sm font-bold">Dribble &amp; Pass</div>
+                  </div>
+                  <div class="border border-[#111111] rounded-[4px] p-2.5 bg-[#f5f5f7]">
+                    <div class="text-xs font-bold uppercase">Module 4 ✓</div>
+                    <div class="text-sm font-bold">Spacing &amp; Defense</div>
+                  </div>
+                </div>
+
+                <!-- Signature & Date Footer -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 items-end pt-6 max-w-2xl mx-auto text-sm">
+                  <div class="text-center">
+                    <div class="font-bold border-b border-[#111111] pb-1">${todayString}</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#4b5563] mt-1">Date Earned</div>
+                  </div>
+
+                  <div class="flex justify-center">
+                    <div class="px-3 py-1.5 border-[1.5px] border-[#111111] rounded-[4px] text-xs font-bold uppercase tracking-widest">
+                      Score: ${score}/${huddleQuestions.length} • ${earnedXP} XP
+                    </div>
+                  </div>
+
+                  <div class="text-center">
+                    <div class="font-bold border-b border-[#111111] pb-1">Coach Leon</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#4b5563] mt-1">Verified Game-Day Ready</div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        `;
+
+        const nameInput = document.getElementById("player-name-input");
+        const recipientDisplay = document.getElementById("cert-recipient-name");
+        const printBtn = document.getElementById("print-cert-btn");
+        const downloadBtn = document.getElementById("download-cert-btn");
+        const retakeBtn = document.getElementById("retake-quiz-btn");
+
+        function getActiveRecipientName() {
+          const trimmed = nameInput.value.trim();
+          return trimmed.length > 0 ? trimmed : "All-Star Hooper";
+        }
+
+        nameInput.addEventListener("input", () => {
+          recipientDisplay.textContent = getActiveRecipientName();
+        });
+
+        printBtn.addEventListener("click", () => {
+          window.BasketballCamp.playClick();
+          window.print();
+        });
+
+        downloadBtn.addEventListener("click", () => {
+          window.BasketballCamp.playClick();
+          downloadCertificatePNG(
+            getActiveRecipientName(),
+            todayString,
+            score,
+            huddleQuestions.length,
+            earnedXP
+          );
+          window.BasketballCamp.announce("Certificate PNG downloaded.");
+        });
+
+        retakeBtn.addEventListener("click", () => {
+          window.BasketballCamp.playClick();
+          currentIndex = 0;
+          score = 0;
+          renderQuestion();
+          window.BasketballCamp.announce("Quiz restarted. Question 1 of 5.");
+        });
+
+        nameInput.focus();
+        window.BasketballCamp.announce(
+          `Congratulations! You scored ${score} out of ${huddleQuestions.length} and unlocked your Official Game-Day Ready Certificate. Type your name and press Print Certificate or Download PNG.`
+        );
+      }
+
+      function renderQuestion() {
+        if (currentIndex >= huddleQuestions.length) {
+          renderCertificate();
+          return;
+        }
+
+        questionLocked = false;
+        updateHeader();
+
+        const q = huddleQuestions[currentIndex];
+        const shuffledOptions = shuffleArray(q.options);
+        questionCounter.textContent = `Question ${currentIndex + 1} of ${huddleQuestions.length}`;
+
+        huddleStage.innerHTML = `
+          <div class="surface-muted space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="label-kicker">${q.kicker}</span>
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-white border border-[#d4d4d8] rounded-[4px] text-[#4b5563]">
+                +20 XP
+              </span>
+            </div>
+
+            ${q.diagramSvg}
+
+            <h2>${q.prompt}</h2>
+
+            <div class="space-y-2.5" role="group" aria-label="Answer Options">
+              ${shuffledOptions
+                .map(
+                  (opt, idx) => `
+                <button type="button" data-key="${idx + 1}" data-opt="${opt}" class="btn-choice">
+                  <span><strong class="text-xs font-bold uppercase text-[#4b5563] mr-2">${idx + 1}.</strong>${opt}</span>
+                  <span class="choice-badge text-xs font-bold uppercase tracking-wider" aria-hidden="true"></span>
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+
+            <div id="huddle-feedback" class="hidden"></div>
+          </div>
+        `;
+
+        const buttons = Array.from(huddleStage.querySelectorAll(".btn-choice"));
+        const feedbackBox = document.getElementById("huddle-feedback");
+
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (questionLocked) return;
+            questionLocked = true;
+
+            const chosen = btn.dataset.opt;
+            const isCorrect = chosen === q.answer;
+
+            buttons.forEach((b) => {
+              b.disabled = true;
+              const val = b.dataset.opt;
+              const badge = b.querySelector(".choice-badge");
+              if (val === q.answer) {
+                b.classList.add("is-correct");
+                badge.textContent = "✓ Best Play";
+              } else if (val === chosen && !isCorrect) {
+                b.classList.add("is-wrong");
+                badge.textContent = "✕ Your Pick";
+              } else {
+                b.classList.add("is-dimmed");
+              }
+            });
+
+            const isLast = currentIndex === huddleQuestions.length - 1;
+
+            if (isCorrect) {
+              score++;
+              updateHeader();
+              window.BasketballCamp.playCorrect();
+
+              feedbackBox.className = "feedback-correct flex flex-wrap items-center justify-between gap-4";
+              feedbackBox.innerHTML = `
+                <div class="space-y-1 flex-1 min-w-[220px]">
+                  <div class="text-sm font-bold uppercase tracking-wider text-[#15803d]">✓ Coach Approved (+20 XP)</div>
+                  <p>${q.explanation}</p>
+                </div>
+                <button id="next-q-btn" type="button" class="btn-primary">
+                  ${isLast ? "Unlock All-Star Certificate →" : "Next Question →"}
+                </button>
+              `;
+              window.BasketballCamp.announce(`Correct! ${q.explanation}`);
+            } else {
+              window.BasketballCamp.playWrong();
+
+              feedbackBox.className = "feedback-wrong flex flex-wrap items-center justify-between gap-4";
+              feedbackBox.innerHTML = `
+                <div class="space-y-1 flex-1 min-w-[220px]">
+                  <div class="text-sm font-bold uppercase tracking-wider text-[#b91c1c]">✕ Coach's Note</div>
+                  <p>${q.explanation}</p>
+                </div>
+                <button id="next-q-btn" type="button" class="btn-primary">
+                  ${isLast ? "Unlock All-Star Certificate →" : "Next Question →"}
+                </button>
+              `;
+              window.BasketballCamp.announce(`Not quite. ${q.explanation}`);
+            }
+
+            document.getElementById("next-q-btn").addEventListener("click", () => {
+              window.BasketballCamp.playClick();
+              currentIndex++;
+              renderQuestion();
+            });
+          });
+        });
+
+        window.BasketballCamp.announce(`${q.kicker}. ${q.prompt}`);
+      }
+
+      // Start Question 1
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>

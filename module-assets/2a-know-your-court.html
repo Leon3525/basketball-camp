@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Know Your Court: Interactive Map</title>
+  <script src="../tailwind-cdn/js/tailwind.cdn.min.js"></script>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <!-- Screen-Reader Live Region -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="app-shell space-y-5">
+    <!-- Unified Top Header: Navigation, Status, Title & Directions -->
+    <header class="card-panel space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="top-nav-group flex flex-wrap items-center gap-2.5">
+          <span class="label-kicker">Module 2 • Asset 2A</span>
+          <span id="zones-counter" class="text-xs sm:text-sm font-bold px-2.5 py-1 border-[1.5px] border-[#111111] rounded-[4px] bg-[#f5f5f7]">
+            Zones Discovered: 0 / 7
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2" aria-label="Experience Points Progress">
+            <span id="xp-label" class="text-xs sm:text-sm font-bold tracking-tight">0 / 70 XP</span>
+            <div id="xp-progressbar" class="xp-track" role="progressbar" aria-label="XP Earned" aria-valuemin="0" aria-valuemax="70" aria-valuenow="0">
+              <div id="xp-fill" class="xp-fill"></div>
+            </div>
+          </div>
+
+          <button id="sound-toggle" type="button" class="btn-sound" aria-pressed="true">
+            Sound: On
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1 pt-2.5 border-t border-[#d4d4d8]">
+        <h1 id="explorer-title">Know Your Court: Interactive Map</h1>
+        <p class="header-directions">
+          Click any part of the half-court diagram—or select a zone button—to see what happens there and how many points shots are worth (<strong>+10 XP</strong> per zone).
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Court Explorer Card -->
+    <section class="card-panel space-y-5" aria-labelledby="explorer-title">
+      <!-- Responsive Side-by-Side Split: Half-Court Left + Zone Controls & Details Right -->
+      <div class="court-split-even">
+        <!-- Left: Architectural SVG Half-Court (Pale Hardwood) -->
+        <div class="surface-muted p-3 sm:p-5 space-y-3 sticky-court">
+          <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#4b5563] px-1">
+            <span>Half-Court Diagram</span>
+            <span>7 Interactive Zones</span>
+          </div>
+
+          <svg id="half-court-svg" viewBox="0 0 500 430" class="w-full max-w-[540px] mx-auto h-auto block bg-white border-[1.5px] border-[#111111] rounded-[4px]" role="group" aria-label="Interactive basketball half-court with 7 selectable zones">
+            <!-- Outer Court Margin -->
+            <rect x="0" y="0" width="500" height="430" fill="#ffffff" />
+
+            <!-- 1. BEYOND THE 3-POINT ARC (3 PTS) — Base Hardwood Layer -->
+            <g id="hotspot-three" class="court-hotspot" role="button" tabindex="0" aria-pressed="false" aria-label="Beyond the 3-Point Arc (3 Points)">
+              <rect class="hotspot-surface" x="24" y="24" width="452" height="382" fill="#fef3c7" stroke="#111111" stroke-width="2" />
+            </g>
+
+            <!-- 2. INSIDE THE 3-POINT ARC (2 PTS) -->
+            <g id="hotspot-two" class="court-hotspot" role="button" tabindex="0" aria-pressed="false" aria-label="Inside the 3-Point Arc (2 Points)">
+              <path class="hotspot-surface" d="M 66 24 L 66 142 A 184 176 0 0 0 434 142 L 434 24 Z" fill="#fffbeb" stroke="#111111" stroke-width="2" />
+            </g>
+
+            <!-- 3. THE PAINT (KEY) -->
+            <g id="hotspot-paint" class="court-hotspot" role="button" tabindex="0" aria-pressed="false" aria-label="The Paint (Key)">
+              <rect class="hotspot-surface" x="178" y="24" width="144" height="186" fill="#fef3c7" stroke="#111111" stroke-width="2" />
+            </g>
+
+            <!-- Free-Throw Circle (Decorative Architectural Lines) -->
+            <path d="M 196 210 A 54 54 0 0 0 304 210" fill="none" stroke="#111111" stroke-width="2" pointer-events="none" />
+            <path d="M 196 210 A 54 54 0 0 1 304 210" fill="none" stroke="#111111" stroke-width="1.75" stroke-dasharray="6,5" pointer-events="none" />
+
+            <!-- 4. FREE-THROW LINE (1 PT) — Generous Clickable Strip -->
+            <g id="hotspot-freethrow" class="court-hotspot" role="button" tabindex="0" aria-pressed="false" aria-label="Free-Throw Line (1 Point)">
+              <rect class="hotspot-surface" x="178" y="199" width="144" height="22" rx="3" fill="#2563eb" fill-opacity="0.06" stroke="transparent" stroke-width="2" />
+              <line x1="178" y1="210" x2="322" y2="210" stroke="#111111" stroke-width="3.5" pointer-events="none" />
+            </g>
+
+            <!-- 5. BASELINE (Top End Line) -->
+            <g id="hotspot-baseline" class="court-hotspot is-boundary" role="button" tabindex="0" aria-pressed="false" aria-label="Baseline (End Line)">
+              <rect class="hotspot-surface" x="14" y="14" width="472" height="20" rx="3" fill="#dc2626" fill-opacity="0.06" stroke="transparent" stroke-width="2" />
+              <line x1="24" y1="24" x2="476" y2="24" stroke="#111111" stroke-width="3.5" pointer-events="none" />
+            </g>
+
+            <!-- 6. SIDELINES (Left & Right Boundary Lines) -->
+            <g id="hotspot-sidelines" class="court-hotspot is-boundary" role="button" tabindex="0" aria-pressed="false" aria-label="Sidelines">
+              <rect class="hotspot-surface" x="14" y="34" width="20" height="376" rx="3" fill="#dc2626" fill-opacity="0.06" stroke="transparent" stroke-width="2" />
+              <rect class="hotspot-surface" x="466" y="34" width="20" height="376" rx="3" fill="#dc2626" fill-opacity="0.06" stroke="transparent" stroke-width="2" />
+              <line x1="24" y1="24" x2="24" y2="406" stroke="#111111" stroke-width="3" pointer-events="none" />
+              <line x1="476" y1="24" x2="476" y2="406" stroke="#111111" stroke-width="3" pointer-events="none" />
+            </g>
+
+            <!-- 7. HOOP & BACKBOARD -->
+            <g id="hotspot-hoop" class="court-hotspot is-hoop" role="button" tabindex="0" aria-pressed="false" aria-label="Hoop and Backboard">
+              <rect class="hotspot-surface" x="208" y="38" width="84" height="52" rx="4" fill="#f97316" fill-opacity="0.06" stroke="transparent" stroke-width="2" />
+              <line x1="214" y1="46" x2="286" y2="46" stroke="#111111" stroke-width="4" stroke-linecap="square" pointer-events="none" />
+              <circle cx="250" cy="68" r="14" fill="#ffffff" stroke="#f97316" stroke-width="4" pointer-events="none" />
+            </g>
+
+            <!-- Half-Court Line at Bottom -->
+            <line x1="24" y1="406" x2="476" y2="406" stroke="#111111" stroke-width="2.5" pointer-events="none" />
+            <path d="M 196 406 A 54 54 0 0 1 304 406" fill="none" stroke="#111111" stroke-width="2" pointer-events="none" />
+
+            <!-- Crisp Architectural Labels (Non-Blocking) -->
+            <text x="250" y="12" text-anchor="middle" font-size="10.5" font-weight="800" letter-spacing="0.08em" fill="#4b5563" pointer-events="none">BASELINE</text>
+            <text x="250" y="135" text-anchor="middle" font-size="12" font-weight="800" letter-spacing="0.05em" fill="#111111" pointer-events="none">THE PAINT</text>
+            <text x="250" y="238" text-anchor="middle" font-size="10.5" font-weight="800" letter-spacing="0.05em" fill="#111111" pointer-events="none">FREE-THROW LINE (1 PT)</text>
+            <text x="250" y="286" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing="0.05em" fill="#4b5563" pointer-events="none">2-POINT ZONE</text>
+            <text x="250" y="346" text-anchor="middle" font-size="12" font-weight="800" letter-spacing="0.06em" fill="#111111" pointer-events="none">3-POINT ZONE (3 PTS)</text>
+          </svg>
+        </div>
+
+        <!-- Right: Synchronized Court Zone Buttons & Detail Dialogue Box -->
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <span class="label-kicker block">Select a Court Zone</span>
+            <div id="zone-pills-container" class="flex flex-wrap gap-2" role="group" aria-label="Basketball Court Zones"></div>
+          </div>
+
+          <article id="zone-detail-card" class="surface-muted space-y-4 min-h-[225px] flex flex-col justify-between" aria-live="off">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] bg-white border border-[#111111] text-[#111111]">
+                  Ready to Explore
+                </span>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#4b5563]">
+                  +10 XP per zone
+                </span>
+              </div>
+
+              <h2>Tap Any Spot on the Court</h2>
+              <p class="text-[#4b5563]">
+                Click a zone on the half-court diagram or choose any button above to see how that area works during a game.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-[4px] bg-white border border-[#d4d4d8] text-sm">
+              <strong class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Coach's Tip</strong>
+              <span class="text-[#4b5563]">Discover all 7 court zones to earn 70 XP and prepare for the Module 2 court quiz!</span>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Completion Banner (Shown once all 7 zones are discovered) -->
+      <div id="court-complete-banner" class="hidden p-4 sm:p-5 rounded-[4px] bg-[#f5f5f7] border-[1.5px] border-[#111111] flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <h2 class="card-title">Court Map Complete — 70 / 70 XP Earned!</h2>
+          <p class="text-[#4b5563]">You discovered all 7 zones of the basketball court. Click any zone anytime to review.</p>
+        </div>
+        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 bg-[#111111] text-white rounded-[4px]">
+          All 7 Discovered ✓
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <script src="../script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ACTIVITY_ID = "2a";
+      const MAX_XP = 70;
+
+      // Initialize Shared Course Engine
+      window.BasketballCamp.init({
+        activityId: ACTIVITY_ID,
+        maxXP: MAX_XP
+      });
+
+      // --- 7 Basketball Court Zones Data ---
+      const courtZones = [
+        {
+          id: "hoop",
+          hotspotId: "hotspot-hoop",
+          pillLabel: "Hoop & Backboard",
+          title: "Hoop & Backboard",
+          badgeText: "2 or 3 Points",
+          badgeClass: "badge-orange",
+          explanation:
+            "The metal rim sits 10 feet high above the court and holds the net where you score. Shots made through the hoop count for 2 points inside the arc or 3 points from beyond the arc.",
+          coachTip:
+            "Aim for the small painted rectangle on the backboard when shooting close layups so the ball drops softly into the rim."
+        },
+        {
+          id: "paint",
+          hotspotId: "hotspot-paint",
+          pillLabel: "The Paint (Key)",
+          title: "The Paint (The Key)",
+          badgeText: "2 Points",
+          badgeClass: "badge-blue",
+          explanation:
+            "This large rectangle right under the basket is called The Paint or The Key. Offensive players cannot stand still inside the paint for more than 3 seconds in a row.",
+          coachTip:
+            "Cut through the paint quickly to get open for a pass, then step back out if you don't get the ball."
+        },
+        {
+          id: "freethrow",
+          hotspotId: "hotspot-freethrow",
+          pillLabel: "Free-Throw Line (1 Pt)",
+          title: "Free-Throw Line",
+          badgeText: "1 Point per Shot",
+          badgeClass: "badge-blue",
+          explanation:
+            "When a defender fouls you while you are shooting, you stand behind this line for unguarded shots. Every free throw you make adds 1 point to your team's score.",
+          coachTip:
+            "Keep your toes behind the line until your shot hits the rim—stepping over early cancels the point!"
+        },
+        {
+          id: "two",
+          hotspotId: "hotspot-two",
+          pillLabel: "Inside 3-Point Arc (2 Pts)",
+          title: "Inside the 3-Point Arc",
+          badgeText: "2 Points",
+          badgeClass: "badge-blue",
+          explanation:
+            "This area covers all the floor between the basket and the big curved 3-point line. Any shot you make from inside this zone—like a layup or close jump shot—is worth 2 points.",
+          coachTip:
+            "Close 2-point shots are the highest-percentage shots in basketball, so look for open spaces inside the arc."
+        },
+        {
+          id: "three",
+          hotspotId: "hotspot-three",
+          pillLabel: "Beyond 3-Point Arc (3 Pts)",
+          title: "Beyond the 3-Point Arc",
+          badgeText: "3 Points",
+          badgeClass: "badge-black",
+          explanation:
+            "Everything outside the big curved line is 3-point territory. If both of your feet are behind the arc when you jump to shoot, a made basket earns 3 points!",
+          coachTip:
+            "If even one toe touches the 3-point line when you shoot, the referee counts it as a 2-point shot."
+        },
+        {
+          id: "baseline",
+          hotspotId: "hotspot-baseline",
+          pillLabel: "Baseline",
+          title: "Baseline (End Line)",
+          badgeText: "Boundary Line",
+          badgeClass: "badge-red",
+          explanation:
+            "The baseline is the boundary line running right behind the backboard at each end of the court. Whenever the other team scores, a player steps behind the baseline to pass the ball back inbounds.",
+          coachTip:
+            "Look up and find an open teammate before throwing the inbound pass so defenders cannot steal it."
+        },
+        {
+          id: "sidelines",
+          hotspotId: "hotspot-sidelines",
+          pillLabel: "Sidelines",
+          title: "Sidelines",
+          badgeText: "Boundary Line",
+          badgeClass: "badge-red",
+          explanation:
+            "The sidelines are the two long boundary lines along the left and right edges of the court. If the ball—or your foot while holding the ball—touches a sideline, the other team gets the ball.",
+          coachTip:
+            "Avoid dribbling into the tight corners where the sideline and baseline meet, because defenders love to trap you there."
+        }
+      ];
+
+      // --- DOM References ---
+      const pillsContainer = document.getElementById("zone-pills-container");
+      const detailCard = document.getElementById("zone-detail-card");
+      const zonesCounter = document.getElementById("zones-counter");
+      const completeBanner = document.getElementById("court-complete-banner");
+
+      // --- State ---
+      const discoveredZones = new Set();
+      const totalZones = courtZones.length;
+      const xpPerZone = 10;
+
+      function selectZone(zone) {
+        const isFirstDiscovery = !discoveredZones.has(zone.id);
+        if (isFirstDiscovery) {
+          discoveredZones.add(zone.id);
+          const count = discoveredZones.size;
+          const xp = count * xpPerZone;
+
+          zonesCounter.textContent = `Zones Discovered: ${count} / ${totalZones}`;
+          window.BasketballCamp.setActivityXP(ACTIVITY_ID, xp, MAX_XP);
+
+          if (count === totalZones) {
+            completeBanner.classList.remove("hidden");
+            window.BasketballCamp.playFanfare();
+          } else {
+            window.BasketballCamp.playChime();
+          }
+        } else {
+          window.BasketballCamp.playClick();
+        }
+
+        // Synchronize SVG hotspots
+        courtZones.forEach((z) => {
+          const hotspotEl = document.getElementById(z.hotspotId);
+          const pillEl = document.getElementById(`pill-${z.id}`);
+          const isSelected = z.id === zone.id;
+
+          if (hotspotEl) {
+            hotspotEl.classList.toggle("is-active", isSelected);
+            hotspotEl.setAttribute("aria-pressed", String(isSelected));
+          }
+
+          if (pillEl) {
+            pillEl.setAttribute("aria-pressed", String(isSelected));
+            if (discoveredZones.has(z.id)) {
+              pillEl.classList.add("is-discovered");
+            }
+          }
+        });
+
+        // Update Zone Detail Card
+        detailCard.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${zone.badgeClass}">
+                ${zone.badgeText}
+              </span>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                Discovered ✓ (+10 XP)
+              </span>
+            </div>
+
+            <h2>${zone.title}</h2>
+            <p class="text-[#111111] leading-relaxed">${zone.explanation}</p>
+          </div>
+
+          <div class="p-3.5 rounded-[4px] bg-white border-[1.5px] border-[#111111] text-sm">
+            <strong class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Coach's Tip</strong>
+            <span class="text-[#111111]">${zone.coachTip}</span>
+          </div>
+        `;
+
+        window.BasketballCamp.announce(
+          `${zone.title}. ${zone.badgeText}. ${zone.explanation} Coach's tip: ${zone.coachTip}`
+        );
+      }
+
+      // --- Wire Up Synchronized Pills & SVG Hotspots ---
+      courtZones.forEach((zone) => {
+        // 1. Create accessible pill button
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.id = `pill-${zone.id}`;
+        pill.className = "zone-pill";
+        pill.setAttribute("aria-pressed", "false");
+        pill.textContent = zone.pillLabel;
+        pill.addEventListener("click", () => selectZone(zone));
+        pillsContainer.appendChild(pill);
+
+        // 2. Wire up SVG hotspot click & keyboard activation
+        const hotspot = document.getElementById(zone.hotspotId);
+        if (hotspot) {
+          hotspot.addEventListener("click", () => selectZone(zone));
+          hotspot.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectZone(zone);
+            }
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
